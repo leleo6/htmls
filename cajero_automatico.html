@@ -1,0 +1,2192 @@
+<!doctype html>
+<html lang="es-CO">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cajero automático · Banco Andino</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Courier+Prime:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #13202a;
+      --ink-page: #d3dce0;
+      --ink-page-hi: #eef3f5;
+      --screen: #073645;
+      --ink: #eaf6f3;
+      --ink-dim: #a5cacb;
+      --amber: #f4b43a;
+      --red: #e2524a;
+      --green: #3fae7a;
+      --err: #ff9b8c;
+      --ok: #86e3b4;
+      --f-display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --f-text: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --f-receipt: 'Courier Prime', ui-monospace, 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      background: var(--bg)
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--f-text);
+      color: var(--ink-page);
+      background: radial-gradient(90% 60% at 30% 0%, #1d3340 0%, var(--bg) 65%)
+    }
+
+    button,
+    input {
+      font: inherit;
+      color: inherit
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 760px) minmax(280px, 340px);
+      gap: 40px;
+      justify-content: center;
+      align-items: start;
+      padding: 32px 20px 64px
+    }
+
+    /* ---------- Cajero ---------- */
+    .atm {
+      background: linear-gradient(180deg, #d9dfe2 0%, #c2cbd0 100%);
+      border-radius: 30px 30px 18px 18px;
+      padding: 18px 28px 30px;
+      color: #33424b;
+      box-shadow: inset 0 2px 0 #f5f8f9, inset 0 -4px 0 #a5b0b6, 0 40px 70px rgba(0, 0, 0, .5)
+    }
+
+    .atm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px
+    }
+
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font: 700 21px var(--f-display);
+      letter-spacing: -.01em
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .unit {
+      font-size: 14px;
+      color: #566772
+    }
+
+    .mute {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      cursor: pointer;
+      color: #33424b;
+      background: linear-gradient(#eef2f3, #b6c0c5);
+      box-shadow: 0 2px 0 #77848b, 0 3px 5px rgba(0, 0, 0, .3)
+    }
+
+    .mute:active {
+      transform: translateY(2px);
+      box-shadow: none
+    }
+
+    .mute .x {
+      display: none
+    }
+
+    .mute[aria-pressed="true"] .waves {
+      display: none
+    }
+
+    .mute[aria-pressed="true"] .x {
+      display: inline
+    }
+
+    .bezel {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 48px;
+      gap: 10px;
+      background: #27313a;
+      padding: 14px;
+      border-radius: 16px;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, .6), 0 1px 0 #f0f4f5
+    }
+
+    .softkeys {
+      display: grid;
+      grid-template-rows: repeat(4, 1fr)
+    }
+
+    .softkey {
+      place-self: center;
+      width: 40px;
+      height: 26px;
+      border-radius: 6px;
+      border: 0;
+      cursor: pointer;
+      background: linear-gradient(#eef2f3, #b6c0c5);
+      box-shadow: 0 3px 0 #77848b, 0 5px 6px rgba(0, 0, 0, .45)
+    }
+
+    .softkey:disabled {
+      opacity: .3;
+      cursor: default;
+      box-shadow: 0 2px 0 #77848b
+    }
+
+    .softkey:active:not(:disabled),
+    .softkey.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #77848b
+    }
+
+    .screen {
+      height: 400px;
+      border-radius: 10px;
+      overflow: hidden;
+      color: var(--ink);
+      background: radial-gradient(120% 90% at 50% 0%, #0e5469 0%, var(--screen) 55%, #052a36 100%);
+      box-shadow: inset 0 0 0 2px #03222c, inset 0 0 40px rgba(0, 0, 0, .45)
+    }
+
+    .screen-grid {
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+      grid-template-rows: repeat(4, 1fr)
+    }
+
+    .center {
+      grid-column: 2;
+      grid-row: 1/5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 8px 2px
+    }
+
+    .s-title {
+      margin: 0;
+      font: 600 27px/1.15 var(--f-display);
+      letter-spacing: -.01em;
+      text-wrap: balance
+    }
+
+    .s-title.err {
+      color: var(--err)
+    }
+
+    .s-body {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.4;
+      color: var(--ink-dim);
+      max-width: 28ch
+    }
+
+    .msg {
+      margin: 0;
+      min-height: 1.4em;
+      font-size: 16px;
+      line-height: 1.35;
+      max-width: 30ch;
+      color: var(--err)
+    }
+
+    .msg.info {
+      color: var(--amber)
+    }
+
+    .s-amount {
+      font: 700 42px/1 var(--f-display);
+      letter-spacing: -.01em
+    }
+
+    .s-note {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-dim)
+    }
+
+    .pin {
+      display: flex;
+      gap: 10px
+    }
+
+    .pin span {
+      width: 44px;
+      height: 64px;
+      border-bottom: 4px solid #4f8590;
+      font: 700 44px/78px var(--f-display);
+      text-align: center
+    }
+
+    .pin span.on {
+      border-color: var(--amber)
+    }
+
+    .acct {
+      font: 700 30px/1 var(--f-display);
+      letter-spacing: .08em;
+      min-height: 34px
+    }
+
+    .callout {
+      margin: 0;
+      font-weight: 700;
+      color: var(--amber)
+    }
+
+    .count {
+      margin: 0;
+      font: 700 15px var(--f-text);
+      color: var(--ink-dim)
+    }
+
+    .count b {
+      font: 700 22px var(--f-display);
+      color: var(--ink)
+    }
+
+    .count.hot b {
+      color: var(--err)
+    }
+
+    .spin {
+      width: 34px;
+      height: 34px;
+      border: 4px solid rgba(255, 255, 255, .2);
+      border-top-color: var(--amber);
+      border-radius: 50%;
+      animation: spin 900ms linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .summary {
+      display: grid;
+      gap: 4px;
+      font-size: 17px
+    }
+
+    .summary strong {
+      font: 700 30px var(--f-display)
+    }
+
+    .opt {
+      grid-row: var(--r);
+      align-self: center;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 8px 10px;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font: 700 17px/1.2 var(--f-text);
+      color: var(--ink)
+    }
+
+    .opt:hover {
+      background: rgba(255, 255, 255, .09)
+    }
+
+    .opt.on {
+      background: rgba(244, 180, 58, .16);
+      box-shadow: inset 0 0 0 2px var(--amber)
+    }
+
+    .opt.L {
+      grid-column: 1;
+      justify-self: start;
+      text-align: left
+    }
+
+    .opt.R {
+      grid-column: 3;
+      justify-self: end;
+      flex-direction: row-reverse;
+      text-align: right
+    }
+
+    .opt::before {
+      content: "";
+      flex: none;
+      width: 0;
+      height: 0;
+      border: 7px solid transparent
+    }
+
+    .opt.L::before {
+      border-left: 0;
+      border-right: 10px solid var(--amber)
+    }
+
+    .opt.R::before {
+      border-right: 0;
+      border-left: 10px solid var(--amber)
+    }
+
+    .opt[data-tone="exit"] {
+      color: #ffc3b8
+    }
+
+    .lower {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 24px;
+      margin-top: 22px;
+      align-items: start
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 14px;
+      background: #27313a;
+      border-radius: 14px;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, .6)
+    }
+
+    .key {
+      position: relative;
+      height: 54px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font: 700 24px var(--f-display);
+      color: #1f2a31;
+      background: linear-gradient(#f2f5f6, #c3cdd1);
+      box-shadow: 0 3px 0 #7a878e, 0 5px 6px rgba(0, 0, 0, .45);
+      transition: transform .05s
+    }
+
+    .key:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #7a878e
+    }
+
+    .key.act {
+      grid-column: 4;
+      font-size: 15px
+    }
+
+    .key.cancel {
+      background: linear-gradient(#f08178, #c8403a);
+      color: #fff;
+      box-shadow: 0 3px 0 #7d2823, 0 5px 6px rgba(0, 0, 0, .45)
+    }
+
+    .key.clear {
+      background: linear-gradient(#f9d06f, #dc9d1c);
+      color: #2b1d00;
+      box-shadow: 0 3px 0 #86600d, 0 5px 6px rgba(0, 0, 0, .45)
+    }
+
+    .key.ok {
+      background: linear-gradient(#69cd9b, #2e9966);
+      color: #04230f;
+      box-shadow: 0 3px 0 #1c6342, 0 5px 6px rgba(0, 0, 0, .45)
+    }
+
+    .key.k5::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 9px;
+      width: 5px;
+      height: 5px;
+      margin-left: -2.5px;
+      border-radius: 50%;
+      background: #7a878e
+    }
+
+    .key.k0 {
+      grid-column: 2;
+      grid-row: 4
+    }
+
+    .key.pressed {
+      transform: translateY(3px);
+      filter: brightness(.93);
+      box-shadow: 0 0 0 3px rgba(244, 180, 58, .7) !important
+    }
+
+    .ports {
+      display: grid;
+      gap: 14px
+    }
+
+    .port-label {
+      font: 700 14px var(--f-text);
+      color: #4a5b66;
+      margin-bottom: 6px
+    }
+
+    .cardport {
+      position: relative;
+      height: 96px;
+      border-radius: 10px;
+      background: #aab5bb;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, .3)
+    }
+
+    .slit {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 14px;
+      height: 12px;
+      border-radius: 6px;
+      background: #0f171c;
+      box-shadow: 0 0 0 3px #86939a
+    }
+
+    .cardport.wait .slit {
+      box-shadow: 0 0 0 3px var(--amber), 0 0 20px var(--amber);
+      animation: pulse 1.3s ease-in-out infinite
+    }
+
+    @keyframes pulse {
+      50% {
+        box-shadow: 0 0 0 3px var(--amber), 0 0 4px rgba(244, 180, 58, .2)
+      }
+    }
+
+    .clip {
+      position: absolute;
+      inset: 20px 0 0 0;
+      overflow: hidden;
+      border-radius: 0 0 10px 10px
+    }
+
+    .slot-card {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 124px;
+      height: 78px;
+      border: 0;
+      border-radius: 9px;
+      padding: 0;
+      transition: transform .6s cubic-bezier(.3, .7, .2, 1);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .4)
+    }
+
+    .slot-card[data-pos="in"] {
+      transform: translate(-50%, -92px)
+    }
+
+    .slot-card[data-pos="lip"] {
+      transform: translate(-50%, -34px);
+      cursor: pointer
+    }
+
+    .slot-card[data-pos="out"] {
+      transform: translate(-50%, 6px)
+    }
+
+    .slot-card.instant {
+      transition: none
+    }
+
+    .recport {
+      position: relative;
+      height: 30px;
+      border-radius: 8px;
+      background: #aab5bb;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, .3)
+    }
+
+    .recport .slit {
+      top: 9px;
+      height: 10px;
+      left: 16px;
+      right: 16px
+    }
+
+    .peek {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      width: 70px;
+      height: 0;
+      margin-left: -35px;
+      background: #fbfaf5;
+      border-radius: 0 0 2px 2px;
+      transition: height .8s steps(6);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, .3)
+    }
+
+    .recport.has .peek {
+      height: 12px
+    }
+
+    /* Bandeja y billetes */
+    .cash {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      width: 100%;
+      height: 100px;
+      padding: 8px;
+      border-radius: 10px;
+      cursor: default;
+      background: linear-gradient(#0b1216, #141f26);
+      border: 3px solid #86939a;
+      overflow: hidden;
+      position: relative
+    }
+
+    .cash.ready {
+      border-color: var(--amber);
+      box-shadow: 0 0 22px rgba(244, 180, 58, .55);
+      cursor: pointer
+    }
+
+    #bills {
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 2px
+    }
+
+    .more {
+      position: absolute;
+      right: 8px;
+      top: 6px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--amber);
+      color: #2b1d00;
+      font: 700 13px var(--f-text)
+    }
+
+    .bill {
+      --bw: 112px;
+      --rot: 0deg;
+      position: relative;
+      flex: none;
+      width: var(--bw);
+      height: 56px;
+      border-radius: 4px;
+      overflow: hidden;
+      color: var(--ink-c);
+      background:
+        radial-gradient(circle at 50% 52%, var(--med) 0 15px, transparent 16px),
+        repeating-radial-gradient(circle at 50% 52%, transparent 0 3px, rgba(255, 255, 255, .2) 3px 4px),
+        repeating-linear-gradient(135deg, transparent 0 5px, rgba(0, 0, 0, .05) 5px 6px),
+        linear-gradient(100deg, var(--a), var(--b) 55%, var(--a));
+      box-shadow: 0 3px 6px rgba(0, 0, 0, .6), inset 0 0 0 2px rgba(255, 255, 255, .38), inset 0 0 0 4px var(--edge);
+      transform: rotate(var(--rot));
+      animation: bill .6s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: calc(var(--i) * 90ms)
+    }
+
+    .bill.b10 {
+      --bw: 104px
+    }
+
+    .bill.b20 {
+      --bw: 112px
+    }
+
+    .bill.b50 {
+      --bw: 120px
+    }
+
+    .bill.b100 {
+      --bw: 128px
+    }
+
+    .bill.b10 {
+      --a: #eaa9ae;
+      --b: #cf6f78;
+      --edge: #8a2f3b;
+      --ink-c: #4a1520;
+      --med: #f8d6d9
+    }
+
+    .bill.b20 {
+      --a: #f7c98f;
+      --b: #e68f3c;
+      --edge: #9a4a0e;
+      --ink-c: #4b2306;
+      --med: #fce4c3
+    }
+
+    .bill.b50 {
+      --a: #cdb4ee;
+      --b: #8f6cc9;
+      --edge: #4b2a86;
+      --ink-c: #2a1250;
+      --med: #e8dcf8
+    }
+
+    .bill.b100 {
+      --a: #aadeb3;
+      --b: #4fa66a;
+      --edge: #1f6a3a;
+      --ink-c: #0c3319;
+      --med: #d6f1db
+    }
+
+    .bill .v {
+      position: absolute;
+      font: 800 11px/1 var(--f-display);
+      letter-spacing: .02em
+    }
+
+    .bill .v1 {
+      left: 8px;
+      top: 7px
+    }
+
+    .bill .v2 {
+      right: 8px;
+      bottom: 7px
+    }
+
+    .bill .mk {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 26px;
+      height: 22px;
+      margin: -10px 0 0 -13px
+    }
+
+    .bill .th {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 72%;
+      width: 5px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .65), rgba(0, 0, 0, .18));
+    }
+
+    .bill .mt {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      font: 700 5px/1 var(--f-text);
+      letter-spacing: .14em;
+      opacity: .7
+    }
+
+    @keyframes bill {
+      from {
+        transform: translateY(-90px) rotate(0);
+        opacity: 0
+      }
+    }
+
+    .cash.taking .bill {
+      animation: take .45s ease-in forwards
+    }
+
+    @keyframes take {
+      to {
+        transform: translateY(110px);
+        opacity: 0
+      }
+    }
+
+    /* ---------- Lateral ---------- */
+    .aside {
+      display: grid;
+      gap: 26px
+    }
+
+    .aside h2 {
+      margin: 0 0 6px;
+      font: 700 20px var(--f-display);
+      color: var(--ink-page-hi)
+    }
+
+    .aside p {
+      margin: 0 0 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink-page)
+    }
+
+    .cards {
+      display: grid;
+      gap: 14px
+    }
+
+    .cwrap {
+      display: grid;
+      gap: 6px;
+      justify-items: start
+    }
+
+    .card {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 1.586;
+      border: 0;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, .45);
+      transition: transform .2s
+    }
+
+    .card:hover:not(:disabled) {
+      transform: translateY(-3px)
+    }
+
+    .card:disabled {
+      cursor: default;
+      opacity: .5
+    }
+
+    .card .c-bank {
+      font: 700 15px var(--f-display)
+    }
+
+    .card .c-chip {
+      position: absolute;
+      left: 16px;
+      top: 46px;
+      width: 40px;
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #f1dca0, #b8924a)
+    }
+
+    .card .c-num {
+      position: absolute;
+      left: 16px;
+      bottom: 44px;
+      font: 700 18px/1 var(--f-display);
+      letter-spacing: .06em
+    }
+
+    .card .c-row {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px
+    }
+
+    .card .c-row span:first-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .gold {
+      background: linear-gradient(135deg, #f7c75f, #d8861b);
+      color: #2b1b00
+    }
+
+    .teal {
+      background: linear-gradient(135deg, #2f93a0, #134f60);
+      color: #eaf8f7
+    }
+
+    .slate {
+      background: linear-gradient(135deg, #8f9bb8, #4a5472);
+      color: #f1f3f9
+    }
+
+    .plum {
+      background: linear-gradient(135deg, #b983d6, #5b2f86);
+      color: #fbf4ff
+    }
+
+    .moss {
+      background: linear-gradient(135deg, #9bcc85, #3f6f3a);
+      color: #0f2410
+    }
+
+    .ghost {
+      display: grid;
+      place-items: center;
+      max-width: 300px;
+      aspect-ratio: 1.586;
+      border: 2px dashed #4a6270;
+      border-radius: 14px;
+      font-size: 15px;
+      color: #9db1bb;
+      text-align: center;
+      padding: 12px
+    }
+
+    .slot-card .c-chip {
+      position: absolute;
+      left: 12px;
+      top: 30px;
+      width: 26px;
+      height: 20px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #f1dca0, #b8924a)
+    }
+
+    .slot-card .c-bank {
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      font: 700 11px var(--f-display)
+    }
+
+    .receipt {
+      width: 100%;
+      max-width: 280px;
+      padding: 16px 16px 34px;
+      background: #fbfaf5;
+      color: #232323;
+      font: 14px/1.55 var(--f-receipt);
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .4));
+      -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+      mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%
+    }
+
+    .rwrap {
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .4))
+    }
+
+    .rwrap .receipt {
+      filter: none
+    }
+
+    .receipt.print {
+      animation: print 1.6s steps(16) both
+    }
+
+    @keyframes print {
+      from {
+        clip-path: inset(0 0 100% 0)
+      }
+
+      to {
+        clip-path: inset(0)
+      }
+    }
+
+    .r-logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 4px
+    }
+
+    .r-head {
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: .05em
+    }
+
+    .r-line {
+      border-top: 2px dashed #999;
+      margin: 9px 0
+    }
+
+    .r-row {
+      display: flex;
+      gap: 6px;
+      align-items: baseline
+    }
+
+    .r-row i {
+      flex: 1;
+      border-bottom: 2px dotted #bdb9aa;
+      transform: translateY(-3px)
+    }
+
+    .r-bars {
+      display: block;
+      width: 100%;
+      height: 30px;
+      margin: 10px 0 2px
+    }
+
+    .r-ref {
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: .2em;
+      color: #555
+    }
+
+    .r-foot {
+      margin: 8px 0 0 !important;
+      text-align: center;
+      font-size: 13px !important;
+      color: #444 !important
+    }
+
+    .r-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 2px solid #4f6877;
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink-page-hi)
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, .08)
+    }
+
+    .btn.main {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #2b1d00
+    }
+
+    .btn.main:hover {
+      background: #f8c25f
+    }
+
+    .link {
+      padding: 0;
+      background: none;
+      border: 0;
+      color: var(--amber);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 14px
+    }
+
+    .movs {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px
+    }
+
+    .movs li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, .06);
+      border-radius: 10px
+    }
+
+    .movs strong {
+      display: block;
+      font-size: 15px;
+      color: var(--ink-page-hi)
+    }
+
+    .movs small {
+      font-size: 13px;
+      color: #9db1bb
+    }
+
+    .movs .amt {
+      font: 700 16px var(--f-display);
+      color: #ffc3b8;
+      white-space: nowrap
+    }
+
+    .empty {
+      font-size: 15px;
+      color: #9db1bb
+    }
+
+    details.box {
+      background: rgba(255, 255, 255, .06);
+      border-radius: 12px;
+      padding: 12px 14px
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink-page-hi)
+    }
+
+    details ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.45
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px
+    }
+
+    label {
+      display: grid;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-page-hi)
+    }
+
+    input {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid #3d5666;
+      background: #0f1b23;
+      font-size: 16px
+    }
+
+    input:focus-visible {
+      border-color: var(--amber);
+      outline: none
+    }
+
+    .form-msg {
+      margin: 0 !important;
+      min-height: 1.3em;
+      font-size: 14px !important;
+      color: var(--err) !important
+    }
+
+    .form-msg.ok {
+      color: var(--ok) !important
+    }
+
+    .reset {
+      justify-self: start
+    }
+
+    @media (max-width:980px) {
+      .stage {
+        grid-template-columns: minmax(0, 760px)
+      }
+    }
+
+    @media (max-width:700px) {
+      .stage {
+        padding: 14px 10px 48px;
+        gap: 28px
+      }
+
+      .atm {
+        padding: 14px 12px 20px;
+        border-radius: 22px
+      }
+
+      .bezel {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px
+      }
+
+      .softkeys {
+        display: none
+      }
+
+      .screen {
+        height: auto;
+        min-height: 440px
+      }
+
+      .screen-grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: stretch;
+        gap: 8px;
+        padding: 14px 10px
+      }
+
+      .center {
+        flex: 1 0 100%;
+        padding: 6px 0 10px
+      }
+
+      .opt {
+        flex: 1 1 calc(50% - 8px);
+        justify-content: center;
+        text-align: center !important;
+        min-height: 52px;
+        background: rgba(255, 255, 255, .1);
+        border-radius: 10px;
+        justify-self: auto
+      }
+
+      .opt.on {
+        background: rgba(244, 180, 58, .2)
+      }
+
+      .opt::before {
+        display: none
+      }
+
+      .opt.R {
+        flex-direction: row
+      }
+
+      .lower {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .s-title {
+        font-size: 24px
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1 class="sr" data-i18n="h1">Cajero automático de Banco Andino</h1>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+
+  <main class="stage">
+    <section class="atm" data-i18n-aria="atm_aria" aria-label="Cajero automático">
+      <div class="atm-top">
+        <div class="brand">
+          <svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
+            <path d="M1 25 11 5l5 9 3-5 10 16z" fill="#f4b43a" stroke="#33424b" stroke-width="2"
+              stroke-linejoin="round" />
+          </svg>
+          Banco Andino
+        </div>
+        <div class="top-right">
+          <button type="button" class="mute" id="mute" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
+              <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+              <path class="x" d="m17 9 5 6m0-6-5 6" />
+            </svg>
+          </button>
+          <div class="unit" data-i18n="unit">Cajero 0427</div>
+        </div>
+      </div>
+
+      <div class="bezel">
+        <div class="softkeys" aria-hidden="true" id="skL"></div>
+        <div class="screen" id="screen" role="group" data-i18n-aria="screen_aria" aria-label="Pantalla del cajero">
+        </div>
+        <div class="softkeys" aria-hidden="true" id="skR"></div>
+      </div>
+
+      <div class="lower">
+        <div class="keypad" id="keypad" role="group" data-i18n-aria="keypad_aria" aria-label="Teclado numérico"></div>
+        <div class="ports">
+          <div>
+            <div class="port-label" data-i18n="p_card">Tarjeta</div>
+            <div class="cardport" id="cardport">
+              <div class="slit"></div>
+              <div class="clip"><button type="button" class="slot-card gold" id="slotCard" data-pos="in" tabindex="-1"
+                  aria-hidden="true" data-i18n-aria="slot_aria" aria-label="Retirar la tarjeta de la ranura">
+                  <span class="c-bank">Banco Andino</span><span class="c-chip"></span></button></div>
+            </div>
+          </div>
+          <div>
+            <div class="port-label" data-i18n="p_receipt">Comprobante</div>
+            <div class="recport" id="recport">
+              <div class="slit"></div>
+              <div class="peek" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div>
+            <div class="port-label" data-i18n="p_cash">Dinero</div>
+            <button type="button" class="cash" id="cash" disabled data-i18n-aria="cash_aria"
+              aria-label="Bandeja de dinero"><span id="bills"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="aside">
+      <section>
+        <h2 data-i18n="cards_h">Sus tarjetas</h2>
+        <p data-i18n="cards_hint">Haga clic en una tarjeta para insertarla en la ranura iluminada.</p>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <section id="receiptSection" hidden>
+        <h2 data-i18n="receipt_h">Comprobante</h2>
+        <div class="rwrap">
+          <div class="receipt" id="receipt"></div>
+        </div>
+        <div class="r-actions">
+          <button type="button" class="btn main" id="dlPdf" data-i18n="dl_pdf">Descargar PDF</button>
+          <button type="button" class="btn" id="dlImg" data-i18n="dl_img">Descargar imagen</button>
+          <button type="button" class="link" id="discard" data-i18n="discard">Descartar comprobante</button>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="moves_h">Movimientos</h2>
+        <ul class="movs" id="movs"></ul>
+      </section>
+
+      <details class="box" id="createBox">
+        <summary data-i18n="create_h">Crear una tarjeta</summary>
+        <form id="cardForm" novalidate autocomplete="off">
+          <label><span data-i18n="f_name">Nombre del titular</span><input id="fName" maxlength="24"></label>
+          <label><span data-i18n="f_sav">Saldo en ahorros</span><input id="fSav" inputmode="numeric"
+              value="500000"></label>
+          <label><span data-i18n="f_chk">Saldo en corriente</span><input id="fChk" inputmode="numeric"
+              value="0"></label>
+          <label><span data-i18n="f_pin">Clave de 4 dígitos</span><input id="fPin" inputmode="numeric"
+              maxlength="4"></label>
+          <button type="submit" class="btn main" data-i18n="create_btn">Crear tarjeta</button>
+          <p class="form-msg" id="formMsg" role="status"></p>
+        </form>
+      </details>
+
+      <details class="box">
+        <summary data-i18n="test_h">Datos para probar</summary>
+        <ul id="testList"></ul>
+      </details>
+
+      <button type="button" class="btn reset" id="reset" data-i18n="reset">Restablecer cajero</button>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (s, r = document) => r.querySelector(s);
+      const IDLE_MS = 60000, RETAIN_S = 30, MAX_BAL = 99999999, MAX_CARDS = 8, STEP = 10000, DAILY_LIMIT = 2000000;
+      const DENOMS = [100000, 50000, 20000, 10000];
+      const KEY = 'banco-andino-cajero-v1';
+
+      /* =====================================================
+         Textos (Español / English)
+         ===================================================== */
+      const T = {
+        es: {
+          h1: 'Cajero automático de Banco Andino', atm_aria: 'Cajero automático', screen_aria: 'Pantalla del cajero', keypad_aria: 'Teclado numérico',
+          slot_aria: 'Retirar la tarjeta de la ranura', cash_aria: 'Bandeja de dinero. Retirar los billetes',
+          unit: 'Cajero 0427', atm_unit: 'Cajero 0427', p_card: 'Tarjeta', p_receipt: 'Comprobante', p_cash: 'Dinero',
+          key_cancel: 'Cancelar', key_clear: 'Borrar', key_ok: 'Aceptar', snd_off: 'Silenciar el sonido', snd_on: 'Activar el sonido',
+          exit: 'Salir', menu: 'Menú principal', back: 'Volver', yes: 'Sí', no: 'No', confirm: 'Confirmar', fix: 'Corregir',
+          sav: 'Ahorros', chk: 'Corriente', acct_full_sav: 'Cuenta de ahorros', acct_full_chk: 'Cuenta corriente',
+          ref_sav: 'la cuenta de ahorros', ref_chk: 'la cuenta corriente',
+          lang_note: 'Idioma / Language',
+          left_today: 'Hoy puede retirar hasta {x}.', lim_reached: 'Hoy alcanzó el límite diario de retiros.',
+          lim_t: 'Límite diario superado', lim_b: 'Este retiro supera el límite diario de {limit}. Hoy puede retirar hasta {left} más.',
+          lim_full_b: 'Ya alcanzó el límite diario de {limit}. Podrá retirar de nuevo mañana.',
+          welcome_t: 'Inserte su tarjeta', welcome_b: 'Introdúzcala en la ranura iluminada, con el chip hacia el cajero.',
+          reading_t: 'Leyendo tarjeta', wait: 'Por favor espere.',
+          pin_t: 'Digite su clave', pin_b: 'Son 4 dígitos. Termine con Aceptar.',
+          pin_short: 'La clave tiene 4 dígitos. Digite los que faltan.', pin_full: 'La clave tiene 4 dígitos. Presione Aceptar.',
+          pin_check: 'Verificando clave…', pin_wrong_1: 'Clave incorrecta. Le queda 1 intento.', pin_wrong_n: 'Clave incorrecta. Le quedan {n} intentos.',
+          only_num: 'Solo puede ingresar números. Use las teclas del 0 al 9.', pick: 'Elija una opción de la pantalla.',
+          menu_t: 'Hola, {name}', menu_b: '¿Qué desea hacer?', m_bal: 'Consultar saldo', m_wd: 'Retirar', m_tr: 'Transferir',
+          acct_t: '¿De qué cuenta?', acct_b: 'Elija el tipo de cuenta.',
+          bal_check: 'Consultando saldo…', bal_t: 'Saldo disponible',
+          wd_t: 'Elija el valor a retirar', wd_b: 'Solo se entregan múltiplos de {m}.', other: 'Otro valor',
+          amt_t: 'Digite el valor a retirar', amt_b: 'Múltiplos de {m}. Termine con Aceptar.',
+          amt_full: 'Llegó al máximo de dígitos. Presione Aceptar o Borrar.', amt_zero: 'Digite un valor mayor a {z}.',
+          amt_multi: 'Solo se entregan múltiplos de {m}. Digite otro valor.', req_check: 'Verificando su solicitud…',
+          wd_den: 'Retiro denegado', wd_den_b: 'El valor supera el saldo de {acct}. Elija un valor menor.', again: 'Elegir otro valor',
+          counting: 'Contando billetes…', cash_t: 'Retire su dinero', cash_b: 'Tome los billetes de la bandeja: {parts}.',
+          bill_1: '{n} billete de {d}', bill_n: '{n} billetes de {d}', and: ' y ', cash_first: 'Retire primero su dinero de la bandeja.', cash_done: 'Ya retiré mi dinero',
+          rq_t: '¿Desea comprobante?', printing: 'Imprimiendo comprobante…',
+          tra_t: 'Cuenta de destino', tra_b: 'Digite los 10 dígitos de la cuenta.', digits: '{n} de 10 dígitos',
+          tra_full: 'La cuenta tiene 10 dígitos. Presione Aceptar.', tra_short: 'La cuenta tiene 10 dígitos. Digite los que faltan.',
+          trv_t: 'Valor a transferir', trv_b: 'Digite el valor y termine con Aceptar.',
+          tr_den: 'Transferencia denegada', tr_den_b: 'El valor supera el saldo de {acct}. Digite un valor menor.',
+          trc_t: 'Confirme la transferencia', trc_b: 'a la cuenta terminada en {n}', tr_proc: 'Procesando transferencia…',
+          eject_call: 'Retire su tarjeta de la ranura iluminada.', eject_count: 'Si no la retira, el cajero la guarda en {n} s.',
+          e_exp: 'Tarjeta vencida', e_exp_b: 'Esta tarjeta venció en {exp}. Comuníquese con su banco.',
+          e_blk: 'Tarjeta bloqueada', e_blk_b: 'Esta tarjeta está bloqueada por seguridad. Comuníquese con su banco.',
+          e_blk3_b: 'Digitó la clave incorrecta 3 veces. Por seguridad, la tarjeta quedó bloqueada. Comuníquese con su banco.',
+          e_idle: 'Sesión cerrada por inactividad', e_idle_b: 'Por su seguridad, la sesión se cerró. Retire su tarjeta.',
+          e_cancel: 'Operación cancelada', e_end: 'Sesión finalizada', e_done: 'Operación finalizada',
+          e_take: 'Retire su tarjeta.', e_take_r: 'Retire su comprobante y su tarjeta.',
+          bye_t: 'Gracias por usar Banco Andino', bye_b: 'Su sesión se cerró.',
+          ret_t: 'Tarjeta retenida', ret_b: 'No se retiró en 30 segundos y el cajero la guardó por seguridad. Comuníquese con su banco.',
+          r_date: 'Fecha', r_card: 'Tarjeta', r_op: 'Operación', r_wd: 'Retiro', r_tr: 'Transferencia', r_acct: 'Cuenta', r_dest: 'Cuenta destino',
+          r_amt: 'Valor', r_bal: 'Saldo disponible', r_appr: 'Aprobación', r_f1: 'Conserve este comprobante.', r_f2: 'Gracias por su visita.',
+          cards_h: 'Sus tarjetas', cards_hint: 'Haga clic en una tarjeta para insertarla en la ranura iluminada.',
+          ghost_in: 'En el cajero', ghost_ret: 'Retenida por el cajero', card_del: 'Eliminar tarjeta', card_aria: 'Insertar la tarjeta de {name}, terminada en {n}',
+          receipt_h: 'Comprobante', dl_pdf: 'Descargar PDF', dl_img: 'Descargar imagen', discard: 'Descartar comprobante',
+          moves_h: 'Movimientos', moves_empty: 'Aún no hay movimientos.', mv_wd: 'Retiro', mv_tr: 'Transferencia', mv_meta: '{acct}, tarjeta {n}, {date}',
+          create_h: 'Crear una tarjeta', f_name: 'Nombre del titular', f_sav: 'Saldo en ahorros', f_chk: 'Saldo en corriente', f_pin: 'Clave de 4 dígitos', create_btn: 'Crear tarjeta',
+          c_name: 'Escriba el nombre del titular.', c_pin: 'La clave debe tener exactamente 4 dígitos.', c_bal: 'Los saldos deben ser números entre 0 y {max}.',
+          c_many: 'Ya hay {n} tarjetas. Elimine una para crear otra.', c_ok: 'Tarjeta creada. Termina en {n}.',
+          test_h: 'Datos para probar',
+          test: ['<strong>Valeria Ortiz, termina en 4821.</strong> Clave 1234. Ahorros $ 3.500.000 y corriente $ 320.000. Sirve para el recorrido completo y para llegar al límite diario.',
+            '<strong>Mateo Rojas, termina en 7093.</strong> Clave 5678. Ahorros $ 80.000 y corriente $ 600.000. Sirve para probar saldo insuficiente y el cambio de cuenta.',
+            '<strong>Camila Duarte, termina en 0156.</strong> Tarjeta vencida. Sirve para probar la validación de la tarjeta.',
+            'Límite diario de retiros: $ 2.000.000 por tarjeta, sumando ahorros y corriente. Las transferencias no cuentan.',
+            'Para bloquear una tarjeta, digite tres claves incorrectas.'],
+          reset: 'Restablecer cajero', reset_c: 'Se borrarán saldos y tarjetas creadas. Haga clic otra vez.'
+        },
+        en: {
+          h1: 'Banco Andino ATM', atm_aria: 'ATM', screen_aria: 'ATM screen', keypad_aria: 'Numeric keypad',
+          slot_aria: 'Take the card from the slot', cash_aria: 'Cash tray. Take the bills',
+          unit: 'ATM 0427', atm_unit: 'ATM 0427', p_card: 'Card', p_receipt: 'Receipt', p_cash: 'Cash',
+          key_cancel: 'Cancel', key_clear: 'Clear', key_ok: 'Enter', snd_off: 'Mute sound', snd_on: 'Turn sound on',
+          exit: 'Exit', menu: 'Main menu', back: 'Back', yes: 'Yes', no: 'No', confirm: 'Confirm', fix: 'Edit',
+          sav: 'Savings', chk: 'Checking', acct_full_sav: 'Savings account', acct_full_chk: 'Checking account',
+          ref_sav: 'your savings account', ref_chk: 'your checking account',
+          lang_note: 'Idioma / Language',
+          left_today: 'Today you can withdraw up to {x}.', lim_reached: 'You reached today’s withdrawal limit.',
+          lim_t: 'Daily limit exceeded', lim_b: 'This withdrawal is over the daily limit of {limit}. Today you can withdraw up to {left} more.',
+          lim_full_b: 'You already reached the daily limit of {limit}. You can withdraw again tomorrow.',
+          welcome_t: 'Insert your card', welcome_b: 'Put it in the lit slot, chip facing the machine.',
+          reading_t: 'Reading card', wait: 'Please wait.',
+          pin_t: 'Enter your PIN', pin_b: 'It has 4 digits. Finish with Enter.',
+          pin_short: 'Your PIN has 4 digits. Enter the missing ones.', pin_full: 'Your PIN has 4 digits. Press Enter.',
+          pin_check: 'Checking PIN…', pin_wrong_1: 'Incorrect PIN. 1 attempt left.', pin_wrong_n: 'Incorrect PIN. {n} attempts left.',
+          only_num: 'Numbers only. Use keys 0 to 9.', pick: 'Choose an option on the screen.',
+          menu_t: 'Hello, {name}', menu_b: 'What would you like to do?', m_bal: 'Check balance', m_wd: 'Withdraw', m_tr: 'Transfer',
+          acct_t: 'Which account?', acct_b: 'Choose the account type.',
+          bal_check: 'Checking balance…', bal_t: 'Available balance',
+          wd_t: 'Choose the amount to withdraw', wd_b: 'Only multiples of {m} are dispensed.', other: 'Other amount',
+          amt_t: 'Enter the amount to withdraw', amt_b: 'Multiples of {m}. Finish with Enter.',
+          amt_full: 'Maximum digits reached. Press Enter or Clear.', amt_zero: 'Enter an amount greater than {z}.',
+          amt_multi: 'Only multiples of {m} are dispensed. Enter another amount.', req_check: 'Checking your request…',
+          wd_den: 'Withdrawal denied', wd_den_b: 'The amount is more than the balance in {acct}. Choose a smaller amount.', again: 'Choose another amount',
+          counting: 'Counting bills…', cash_t: 'Take your cash', cash_b: 'Take the bills from the tray: {parts}.',
+          bill_1: '{n} bill of {d}', bill_n: '{n} bills of {d}', and: ' and ', cash_first: 'Take your cash from the tray first.', cash_done: 'I took my cash',
+          rq_t: 'Would you like a receipt?', printing: 'Printing receipt…',
+          tra_t: 'Destination account', tra_b: 'Enter the 10-digit account number.', digits: '{n} of 10 digits',
+          tra_full: 'The account has 10 digits. Press Enter.', tra_short: 'The account has 10 digits. Enter the missing ones.',
+          trv_t: 'Amount to transfer', trv_b: 'Enter the amount and finish with Enter.',
+          tr_den: 'Transfer denied', tr_den_b: 'The amount is more than the balance in {acct}. Enter a smaller amount.',
+          trc_t: 'Confirm the transfer', trc_b: 'to the account ending in {n}', tr_proc: 'Processing transfer…',
+          eject_call: 'Take your card from the lit slot.', eject_count: 'If you don’t take it, the machine keeps it in {n} s.',
+          e_exp: 'Card expired', e_exp_b: 'This card expired on {exp}. Contact your bank.',
+          e_blk: 'Card blocked', e_blk_b: 'This card is blocked for your safety. Contact your bank.',
+          e_blk3_b: 'You entered the wrong PIN 3 times. For your safety, the card is now blocked. Contact your bank.',
+          e_idle: 'Session closed for inactivity', e_idle_b: 'For your safety, the session was closed. Take your card.',
+          e_cancel: 'Transaction cancelled', e_end: 'Session ended', e_done: 'Transaction complete',
+          e_take: 'Take your card.', e_take_r: 'Take your receipt and your card.',
+          bye_t: 'Thank you for using Banco Andino', bye_b: 'Your session has ended.',
+          ret_t: 'Card retained', ret_b: 'It was not taken within 30 seconds, so the machine kept it for your safety. Contact your bank.',
+          r_date: 'Date', r_card: 'Card', r_op: 'Transaction', r_wd: 'Withdrawal', r_tr: 'Transfer', r_acct: 'Account', r_dest: 'To account',
+          r_amt: 'Amount', r_bal: 'Available balance', r_appr: 'Approval', r_f1: 'Keep this receipt.', r_f2: 'Thank you for your visit.',
+          cards_h: 'Your cards', cards_hint: 'Click a card to put it in the lit slot.',
+          ghost_in: 'In the machine', ghost_ret: 'Kept by the machine', card_del: 'Delete card', card_aria: 'Insert {name}’s card, ending in {n}',
+          receipt_h: 'Receipt', dl_pdf: 'Download PDF', dl_img: 'Download image', discard: 'Discard receipt',
+          moves_h: 'Transactions', moves_empty: 'No transactions yet.', mv_wd: 'Withdrawal', mv_tr: 'Transfer', mv_meta: '{acct}, card {n}, {date}',
+          create_h: 'Create a card', f_name: 'Cardholder name', f_sav: 'Savings balance', f_chk: 'Checking balance', f_pin: '4-digit PIN', create_btn: 'Create card',
+          c_name: 'Enter the cardholder name.', c_pin: 'The PIN must be exactly 4 digits.', c_bal: 'Balances must be numbers between 0 and {max}.',
+          c_many: 'There are already {n} cards. Delete one to create another.', c_ok: 'Card created. It ends in {n}.',
+          test_h: 'Test data',
+          test: ['<strong>Valeria Ortiz, ends in 4821.</strong> PIN 1234. Savings $ 3,500,000 and checking $ 320,000. Use it for the full walkthrough and to reach the daily limit.',
+            '<strong>Mateo Rojas, ends in 7093.</strong> PIN 5678. Savings $ 80,000 and checking $ 600,000. Use it to test insufficient funds and switching accounts.',
+            '<strong>Camila Duarte, ends in 0156.</strong> Expired card. Use it to test card validation.',
+            'Daily withdrawal limit: $ 2,000,000 per card, savings and checking combined. Transfers do not count.',
+            'To block a card, enter three wrong PINs.'],
+          reset: 'Reset machine', reset_c: 'Balances and created cards will be erased. Click again.'
+        }
+      };
+
+      /* =====================================================
+         Estado y persistencia
+         ===================================================== */
+      const TONES = ['gold', 'teal', 'slate', 'plum', 'moss'];
+      const seed = () => [
+        { id: 'a', holder: 'Valeria Ortiz', last4: '4821', pin: '1234', bal: { sav: 3500000, chk: 320000 }, exp: '09/29', tone: 'gold' },
+        { id: 'b', holder: 'Mateo Rojas', last4: '7093', pin: '5678', bal: { sav: 80000, chk: 600000 }, exp: '02/28', tone: 'teal' },
+        { id: 'c', holder: 'Camila Duarte', last4: '0156', pin: '4321', bal: { sav: 300000, chk: 0 }, exp: '03/24', tone: 'slate' }
+      ].map(c => ({ ...c, loc: 'tray', tries: 0, blocked: false, custom: false, daily: null }));
+
+      function readStore() {
+        try {
+          const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+          if (!d || !Array.isArray(d.cards) || !d.cards.length) return null;
+          const ok = d.cards.every(c => c && typeof c.id === 'string' && c.bal && typeof c.bal.sav === 'number' && typeof c.bal.chk === 'number');
+          return ok ? d : null;
+        } catch (e) { return null; }
+      }
+      const stored = readStore();
+      let cards = stored ? stored.cards.map(c => ({ ...c, loc: c.loc === 'retained' ? 'retained' : 'tray' })) : seed();
+      let txns = stored && Array.isArray(stored.txns) ? stored.txns : [];
+      const S = {
+        lang: stored && stored.lang === 'en' ? 'en' : 'es', screen: 'welcome', p: {}, card: null, acct: 'sav', buf: '',
+        msg: '', tone: 'err', timers: [], idle: null, txn: null, tmp: {}, muted: !!(stored && stored.muted)
+      };
+      let cur = null;
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify({
+            v: 1, lang: S.lang, muted: S.muted, txns,
+            cards: cards.map(c => ({ ...c, loc: c.loc === 'retained' ? 'retained' : 'tray' }))
+          }));
+        } catch (e) { /* sin almacenamiento: la app sigue funcionando en memoria */ }
+      }
+
+      /* ---------- Utilidades ---------- */
+      const t = (k, v) => {
+        let s = (T[S.lang] && T[S.lang][k] != null) ? T[S.lang][k] : (T.es[k] != null ? T.es[k] : k);
+        if (v) for (const x in v) s = String(s).split('{' + x + '}').join(v[x]);
+        return s;
+      };
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const group = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, S.lang === 'en' ? ',' : '.');
+      const fmt = n => '$\u00a0' + group(n);
+      const pad = n => String(n).padStart(2, '0');
+      const stamp = ms => { const d = new Date(ms); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+      const mkRef = () => String(Math.floor(100000 + Math.random() * 900000));
+      const isExpired = c => { const [m, y] = c.exp.split('/').map(Number); return new Date() >= new Date(2000 + y, m, 1); };
+      const bal = () => S.card.bal[S.acct];
+      const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+      const usedToday = c => (c.daily && c.daily.day === dayKey()) ? c.daily.total : 0;
+      const leftToday = c => Math.max(0, DAILY_LIMIT - usedToday(c));
+      const breakdown = amt => { let r = amt; return DENOMS.map(d => { const n = Math.floor(r / d); r -= n * d; return [d, n]; }).filter(x => x[1]); };
+
+      /* =====================================================
+         Sonido (Web Audio API, sin archivos externos)
+         ===================================================== */
+      const A = { ctx: null, noise: null };
+      function ac() {
+        if (S.muted) return null;
+        if (!A.ctx) {
+          const C = window.AudioContext || window.webkitAudioContext;
+          if (!C) return null;
+          try { A.ctx = new C(); } catch (e) { return null; }
+        }
+        if (A.ctx.state === 'suspended') A.ctx.resume();
+        return A.ctx;
+      }
+      function tone(freq, dur, o = {}) {
+        const c = ac(); if (!c) return;
+        const { type = 'sine', gain = .05, at = 0, slide = 0 } = o, s = c.currentTime + at;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, s);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), s + dur);
+        g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(gain, s + .005); g.gain.exponentialRampToValueAtTime(.0001, s + dur);
+        osc.connect(g); g.connect(c.destination); osc.start(s); osc.stop(s + dur + .03);
+      }
+      function burst(at, dur, o = {}) {
+        const c = ac(); if (!c) return;
+        const { freq = 3000, q = 1.2, gain = .08, type = 'bandpass', sweep = 0 } = o, s = c.currentTime + at;
+        if (!A.noise || A.noise.sampleRate !== c.sampleRate) {
+          const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          A.noise = b;
+        }
+        const src = c.createBufferSource(); src.buffer = A.noise;
+        const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, s); f.Q.value = q;
+        if (sweep) f.frequency.linearRampToValueAtTime(freq + sweep, s + dur);
+        const g = c.createGain(); g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(gain, s + .004); g.gain.exponentialRampToValueAtTime(.0001, s + dur);
+        src.connect(f); f.connect(g); g.connect(c.destination); src.start(s, Math.random() * .5); src.stop(s + dur + .03);
+      }
+      const sfx = {
+        key() { tone(1500, .045, { type: 'square', gain: .016 }); },
+        soft() { tone(1050, .06, { type: 'triangle', gain: .04 }); },
+        error() { tone(220, .18, { type: 'sawtooth', gain: .03 }); tone(170, .24, { type: 'sawtooth', gain: .03, at: .17 }); },
+        card() { burst(0, .07, { freq: 1800, gain: .1 }); tone(300, .08, { type: 'triangle', gain: .04, at: .05 }); burst(.32, .05, { freq: 900, gain: .08 }); },
+        count(ms) {
+          let at = 0, i = 0;                                    /* ch-ch-ch-ch */
+          while (at < ms / 1000 - .12) { burst(at, .05, { freq: 2600 + Math.random() * 1200, q: 2, gain: .09 }); burst(at + .03, .035, { freq: 5200, q: 3, gain: .04 }); at += .075 + (i % 4 === 3 ? .07 : 0); i++; }
+        },
+        dispense() { burst(0, .45, { freq: 700, sweep: 2600, q: .9, gain: .11 }); burst(.5, .06, { freq: 300, type: 'lowpass', gain: .14 }); tone(110, .12, { gain: .08, at: .5 }); },
+        print(ms) {
+          const n = Math.floor(ms / 45);                         /* impresión térmica */
+          for (let i = 0; i < n; i++) burst(i * .045, .03, { freq: 4500 + (i % 3) * 400, q: 3, gain: .06 });
+          tone(95, ms / 1000, { type: 'sawtooth', gain: .012 });
+        },
+        warn(high) { tone(high ? 1900 : 1200, .09, { type: 'square', gain: .03 }); if (high) tone(1900, .09, { type: 'square', gain: .03, at: .14 }); },
+        retain() { tone(160, .35, { type: 'sawtooth', gain: .05, slide: -60 }); burst(0, .1, { freq: 600, type: 'lowpass', gain: .12 }); }
+      };
+
+      /* =====================================================
+         DOM
+         ===================================================== */
+      const screenEl = $('#screen'), liveEl = $('#live'), cardsEl = $('#cards'), slotCard = $('#slotCard');
+      const cardport = $('#cardport'), recport = $('#recport'), cashEl = $('#cash'), billsEl = $('#bills');
+      const recSection = $('#receiptSection'), recEl = $('#receipt'), muteBtn = $('#mute'), resetBtn = $('#reset');
+
+      function applyStatic() {
+        document.documentElement.lang = S.lang === 'en' ? 'en' : 'es-CO';
+        document.querySelectorAll('[data-i18n]').forEach(el => { if (!(el === resetBtn && resetArm)) el.textContent = t(el.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+        $('#testList').innerHTML = t('test').map(x => `<li>${x}</li>`).join('');
+        $('#keypad').querySelectorAll('[data-lbl]').forEach(b => { b.textContent = t(b.dataset.lbl); });
+        muteBtn.setAttribute('aria-pressed', S.muted ? 'true' : 'false');
+        muteBtn.setAttribute('aria-label', t(S.muted ? 'snd_on' : 'snd_off'));
+        document.title = (S.lang === 'en' ? 'ATM' : 'Cajero automático') + ' · Banco Andino';
+      }
+
+      /* ---------- Temporizadores ---------- */
+      const later = (fn, ms) => { const id = setTimeout(fn, ms); S.timers.push(id); return id; };
+      const clearTimers = () => { S.timers.forEach(id => { clearTimeout(id); clearInterval(id); }); S.timers = []; };
+      const ACTIVE = new Set(['pin', 'menu', 'account', 'balance', 'withdraw', 'amount', 'denied', 'receiptQ', 'tr_account', 'tr_amount', 'tr_confirm']);
+      function armIdle() {
+        clearTimeout(S.idle);
+        if (ACTIVE.has(S.screen)) S.idle = setTimeout(() => {
+          if (ACTIVE.has(S.screen)) ejectWith(t('e_idle'), t('e_idle_b'), 'err');
+        }, IDLE_MS);
+      }
+
+      function announce(x) { liveEl.textContent = ''; setTimeout(() => { liveEl.textContent = x; }, 60); }
+      function err(x) { S.msg = x; S.tone = 'err'; render(); announce(x); sfx.error(); }
+      function info(x) { S.msg = x; S.tone = 'info'; render(); announce(x); }
+
+      /* =====================================================
+         Pantallas
+         ===================================================== */
+      const O = (slot, label, fn, tone, on) => ({ slot, label, fn, tone, on });
+      const exitOpt = () => O('R4', t('exit'), () => endSession(t('e_end'), t('e_take')), 'exit');
+      const toMenu = slot => O(slot, t('menu'), () => go('menu'));
+      const acctNote = () => `<p class="s-note">${t('acct_full_' + S.acct)}</p>`;
+      const limitNote = () => { const l = leftToday(S.card); return `<p class="s-note">${l ? t('left_today', { x: fmt(l) }) : t('lim_reached')}</p>`; };
+      const MULT = () => fmt(STEP);
+
+      const SCREENS = {
+        welcome: () => ({
+          title: t('welcome_t'), body: t('welcome_b'),
+          view: () => `<svg width="86" height="56" viewBox="0 0 86 56" aria-hidden="true"><rect x="2" y="2" width="82" height="52" rx="8" fill="none" stroke="#a5cacb" stroke-width="3"/><rect x="12" y="18" width="16" height="12" rx="2.5" fill="#f4b43a"/><path d="M12 42h34" stroke="#a5cacb" stroke-width="3" stroke-linecap="round"/></svg><p class="s-note">${t('lang_note')}</p>`,
+          opts: [O('L1', 'Español', () => setLang('es'), null, S.lang === 'es'), O('R1', 'English', () => setLang('en'), null, S.lang === 'en')]
+        }),
+
+        reading: () => ({
+          title: t('reading_t'), body: t('wait'), locked: true, view: () => '<div class="spin"></div>',
+          enter: () => later(validateCard, 1500)
+        }),
+
+        processing: p => ({
+          title: p.text, locked: true, view: () => '<div class="spin"></div>',
+          enter: () => { if (p.sound) p.sound(); later(p.next, p.ms || 1200); }
+        }),
+
+        pin: () => ({
+          title: t('pin_t'), body: t('pin_b'),
+          view: () => `<div class="pin" aria-hidden="true">${[0, 1, 2, 3].map(i => `<span class="${i < S.buf.length ? 'on' : ''}">${i < S.buf.length ? '*' : ''}</span>`).join('')}</div>`,
+          entry: { max: 4, full: () => t('pin_full'), accept: acceptPin },
+          opts: [exitOpt()]
+        }),
+
+        menu: () => ({
+          title: t('menu_t', { name: esc(S.card.holder.split(' ')[0]) }), body: t('menu_b'),
+          opts: [
+            O('L1', t('m_bal'), () => go('account', { next: () => go('processing', { text: t('bal_check'), ms: 900, next: () => go('balance') }) })),
+            O('L2', t('m_wd'), () => go('account', { next: () => go('withdraw') })),
+            O('R1', t('m_tr'), () => { S.tmp = {}; go('account', { next: () => go('tr_account') }); }),
+            exitOpt()
+          ]
+        }),
+
+        account: p => ({
+          title: t('acct_t'), body: t('acct_b'),
+          opts: [O('L1', t('sav'), () => { S.acct = 'sav'; p.next(); }), O('R1', t('chk'), () => { S.acct = 'chk'; p.next(); }), toMenu('R3'), exitOpt()]
+        }),
+
+        balance: () => ({
+          title: t('bal_t'), view: () => `<div class="s-amount">${fmt(bal())}</div>${acctNote()}`,
+          opts: [toMenu('R1'), exitOpt()]
+        }),
+
+        withdraw: () => ({
+          title: t('wd_t'), body: t('wd_b', { m: MULT() }), view: () => acctNote() + limitNote(),
+          opts: [
+            O('L1', fmt(20000), () => requestWithdraw(20000)),
+            O('L2', fmt(50000), () => requestWithdraw(50000)),
+            O('L3', fmt(100000), () => requestWithdraw(100000)),
+            O('L4', fmt(200000), () => requestWithdraw(200000)),
+            O('R1', fmt(500000), () => requestWithdraw(500000)),
+            O('R2', t('other'), () => go('amount')),
+            toMenu('R3'), exitOpt()
+          ]
+        }),
+
+        amount: () => ({
+          title: t('amt_t'), body: t('amt_b', { m: MULT() }),
+          view: () => `<div class="s-amount">${fmt(+S.buf || 0)}</div>`,
+          entry: { max: 8, full: () => t('amt_full'), accept: acceptAmount },
+          opts: [O('R3', t('back'), () => go('withdraw')), exitOpt()]
+        }),
+
+        denied: p => ({
+          title: p.title, body: p.body, tone: 'err',
+          opts: [O('L1', t('again'), () => go(p.retry)), toMenu('R1'), exitOpt()]
+        }),
+
+        cash: p => ({
+          title: t('cash_t'), body: t('cash_b', { parts: p.parts() }), noCancel: () => t('cash_first'),
+          enter: () => { renderBills(p.counts); sfx.dispense(); },
+          opts: [O('R4', t('cash_done'), collectCash)]
+        }),
+
+        receiptQ: () => ({
+          title: t('rq_t'),
+          opts: [
+            O('L1', t('yes'), () => go('processing', { text: t('printing'), ms: 1500, next: () => { printReceipt(S.txn); finish(true); } })),
+            O('R1', t('no'), () => finish(false))
+          ]
+        }),
+
+        tr_account: () => ({
+          title: t('tra_t'), body: t('tra_b'),
+          view: () => `<div class="acct" aria-hidden="true">${S.buf || '&nbsp;'}</div><div class="s-note">${t('digits', { n: S.buf.length })}</div>`,
+          entry: { max: 10, full: () => t('tra_full'), accept: acceptAccount },
+          opts: [toMenu('R3'), exitOpt()]
+        }),
+
+        tr_amount: () => ({
+          title: t('trv_t'), body: t('trv_b'), view: () => `<div class="s-amount">${fmt(+S.buf || 0)}</div>`,
+          entry: { max: 8, full: () => t('amt_full'), accept: acceptTransferAmount },
+          opts: [O('R3', t('back'), () => go('tr_account')), exitOpt()]
+        }),
+
+        tr_confirm: () => ({
+          title: t('trc_t'),
+          view: () => `<div class="summary"><strong>${fmt(S.tmp.amt)}</strong><span>${t('trc_b', { n: S.tmp.dest.slice(-4) })}</span></div>${acctNote()}`,
+          opts: [O('L1', t('confirm'), confirmTransfer), O('R1', t('fix'), () => go('tr_account')), exitOpt()]
+        }),
+
+        eject: p => ({
+          title: p.title, body: p.body, tone: p.tone,
+          view: () => `<p class="callout">${t('eject_call')}</p><p class="count" id="cdWrap">${t('eject_count', { n: `<b id="cd">${p.left == null ? RETAIN_S : p.left}</b>` })}</p>`,
+          enter: () => {
+            let n = RETAIN_S;
+            const iv = setInterval(() => {
+              n--;
+              const el = $('#cd'); if (el) el.textContent = n;
+              const w = $('#cdWrap'); if (w) w.classList.toggle('hot', n <= 10);
+              if (n > 0 && n <= 10) sfx.warn(n <= 5);
+              if (n <= 0) { clearInterval(iv); retain(); }
+            }, 1000);
+            S.timers.push(iv);
+          }
+        }),
+
+        farewell: () => ({ title: t('bye_t'), body: t('bye_b'), enter: () => later(() => go('welcome'), 3500) }),
+        retained: () => ({ title: t('ret_t'), body: t('ret_b'), tone: 'err', enter: () => later(() => go('welcome'), 7000) })
+      };
+
+      /* ---------- Render ---------- */
+      const order = s => (s[0] === 'L' ? 0 : 4) + Number(s[1]);
+      function render() {
+        const sc = cur = SCREENS[S.screen](S.p || {});
+        const opts = (sc.opts || []).slice().sort((a, b) => order(a.slot) - order(b.slot));
+        screenEl.innerHTML =
+          `<div class="screen-grid"><div class="center">
+      <h2 class="s-title ${sc.tone === 'err' ? 'err' : ''}">${sc.title}</h2>
+      ${sc.body ? `<p class="s-body">${sc.body}</p>` : ''}
+      ${sc.view ? sc.view() : ''}
+      <p class="msg ${S.tone}">${S.msg || ''}</p>
+    </div>` +
+          opts.map(o => `<button type="button" class="opt ${o.slot[0]}${o.on ? ' on' : ''}" style="--r:${o.slot[1]}" data-slot="${o.slot}"${o.tone ? ` data-tone="${o.tone}"` : ''}${o.on ? ' aria-pressed="true"' : ''}>${o.label}</button>`).join('') +
+          `</div>`;
+        document.querySelectorAll('.softkey').forEach(k => { k.disabled = !opts.some(o => o.slot === k.dataset.slot); });
+        cardport.classList.toggle('wait', S.screen === 'welcome' || S.screen === 'eject');
+      }
+
+      function go(name, p = {}) {
+        clearTimers();
+        S.screen = name; S.p = p; S.buf = ''; S.msg = p.msg || ''; S.tone = 'err';
+        render(); armIdle(); renderCards();
+        announce([cur.title, cur.body, S.msg].filter(Boolean).join('. ').replace(/<[^>]+>/g, ''));
+        if (cur.enter) cur.enter();
+      }
+
+      function setLang(l) {
+        if (S.lang === l) return;
+        S.lang = l; save(); applyStatic(); render(); renderCards(); renderMoves(); renderReceipt(false);
+        announce(cur.title);
+      }
+
+      /* =====================================================
+         Entrada: teclas laterales, teclado en pantalla y físico
+         ===================================================== */
+      function flash(el) { if (!el) return; el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 130); }
+
+      function fire(slot) {
+        if (!cur || cur.locked) return;
+        const o = (cur.opts || []).find(x => x.slot === slot);
+        if (!o) return;
+        flash($(`.softkey[data-slot="${slot}"]`)); sfx.soft();
+        armIdle(); o.fn();
+      }
+
+      function keypad(k) {
+        if (!cur || cur.locked) return;
+        armIdle();
+        if (k === 'cancel') {
+          if (cur.noCancel) return err(cur.noCancel());
+          if (ACTIVE.has(S.screen)) endSession(t('e_cancel'), t('e_take'));
+          return;
+        }
+        if (!cur.entry) {
+          if (/^\d$/.test(k) && cur.opts && cur.opts.length) info(t('pick'));
+          return;
+        }
+        if (k === 'clear') { S.buf = ''; S.msg = ''; return render(); }
+        if (k === 'ok') return cur.entry.accept();
+        if (S.buf.length >= cur.entry.max) return err(cur.entry.full());
+        S.buf += k; S.msg = ''; render();
+      }
+
+      /* Teclas */
+      ['L', 'R'].forEach(side => {
+        $('#sk' + side).innerHTML = [1, 2, 3, 4].map(i => `<button type="button" class="softkey" data-slot="${side}${i}" tabindex="-1" disabled></button>`).join('');
+      });
+      $('#keypad').innerHTML =
+        [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" class="key k${n}" data-k="${n}">${n}</button>`).join('') +
+        `<button type="button" class="key k0" data-k="0">0</button>
+   <button type="button" class="key act cancel" data-k="cancel" data-lbl="key_cancel" style="grid-row:1"></button>
+   <button type="button" class="key act clear" data-k="clear" data-lbl="key_clear" style="grid-row:2"></button>
+   <button type="button" class="key act ok" data-k="ok" data-lbl="key_ok" style="grid-row:3"></button>`;
+
+      $('#keypad').addEventListener('click', e => { const b = e.target.closest('.key'); if (b) { sfx.key(); keypad(b.dataset.k); } });
+      screenEl.addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) fire(b.dataset.slot); });
+      $('.bezel').addEventListener('click', e => { const b = e.target.closest('.softkey'); if (b && !b.disabled) fire(b.dataset.slot); });
+
+      /* Teclado físico con retroalimentación sobre el teclado del cajero */
+      const KEYMAP = k => /^\d$/.test(k) ? k : k === 'Enter' ? 'ok' : k === 'Escape' ? 'cancel' : (k === 'Backspace' || k === 'Delete') ? 'clear' : null;
+      const vkey = k => $(`.key[data-k="${k}"]`);
+      function pressVisual(k) { const el = vkey(k); if (!el) return; el.classList.add('pressed'); el._since = performance.now(); clearTimeout(el._t); }
+      function releaseVisual(k) {
+        const el = vkey(k); if (!el) return;
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('pressed'), Math.max(0, 110 - (performance.now() - (el._since || 0))));
+      }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.target.closest && e.target.closest('input,textarea,select,summary')) return;
+        const vk = KEYMAP(e.key);
+        if (vk && !e.repeat) { pressVisual(vk); sfx.key(); }
+        if (!cur || cur.locked) return;
+        const k = e.key;
+        if (/^\d$/.test(k)) return keypad(k);
+        if (k === 'Enter') { if (cur.entry) { e.preventDefault(); keypad('ok'); } return; }
+        if (k === 'Backspace') { if (cur.entry) { e.preventDefault(); S.buf = S.buf.slice(0, -1); S.msg = ''; armIdle(); render(); } return; }
+        if (k === 'Delete') return keypad('clear');
+        if (k === 'Escape') return keypad('cancel');
+        if (k.length === 1 && k.trim() && cur.entry) err(t('only_num'));
+      });
+      document.addEventListener('keyup', e => { const vk = KEYMAP(e.key); if (vk) releaseVisual(vk); });
+      window.addEventListener('blur', () => document.querySelectorAll('.key.pressed').forEach(k => k.classList.remove('pressed')));
+
+      /* Sonido: activar o silenciar */
+      muteBtn.addEventListener('click', () => {
+        S.muted = !S.muted; save(); applyStatic();
+        if (!S.muted) tone(880, .09, { gain: .04 });
+      });
+
+      /* =====================================================
+         Tarjetas
+         ===================================================== */
+      function renderCards() {
+        const can = S.screen === 'welcome' && !S.card;
+        cardsEl.innerHTML = cards.map(c => {
+          if (c.loc !== 'tray') return `<div class="ghost">${t(c.loc === 'retained' ? 'ghost_ret' : 'ghost_in')}</div>`;
+          return `<div class="cwrap"><button type="button" class="card ${c.tone}" data-id="${esc(c.id)}" ${can ? '' : 'disabled'} aria-label="${esc(t('card_aria', { name: c.holder, n: c.last4 }))}">
+      <span class="c-bank">Banco Andino</span><span class="c-chip"></span>
+      <span class="c-num">•••• •••• •••• ${c.last4}</span>
+      <span class="c-row"><span>${esc(c.holder)}</span><span>${c.exp}</span></span></button>
+      ${c.custom ? `<button type="button" class="link" data-del="${esc(c.id)}">${t('card_del')}</button>` : ''}</div>`;
+        }).join('');
+      }
+      cardsEl.addEventListener('click', e => {
+        const del = e.target.closest('[data-del]');
+        if (del) { cards = cards.filter(c => c.id !== del.dataset.del || c.loc !== 'tray'); save(); renderCards(); return; }
+        const b = e.target.closest('.card'); if (b && !b.disabled) insertCard(b.dataset.id);
+      });
+
+      function slotPos(pos, instant) {
+        if (instant) slotCard.classList.add('instant');
+        slotCard.dataset.pos = pos;
+        if (instant) { void slotCard.offsetWidth; slotCard.classList.remove('instant'); }
+        slotCard.tabIndex = pos === 'lip' ? 0 : -1;
+        slotCard.setAttribute('aria-hidden', pos === 'lip' ? 'false' : 'true');
+      }
+
+      function insertCard(id) {
+        const c = cards.find(x => x.id === id);
+        if (!c || c.loc !== 'tray' || S.card || S.screen !== 'welcome') return;
+        S.card = c; c.loc = 'inserted'; S.acct = 'sav';
+        slotCard.className = 'slot-card ' + c.tone;
+        slotPos('out', true); slotPos('in'); sfx.card();
+        go('reading');
+      }
+
+      function validateCard() {
+        const c = S.card;
+        if (isExpired(c)) return ejectWith(t('e_exp'), t('e_exp_b', { exp: c.exp }), 'err');
+        if (c.blocked) return ejectWith(t('e_blk'), t('e_blk_b'), 'err');
+        go('pin');
+      }
+
+      function ejectWith(title, body, tone) {
+        clearTimeout(S.idle);
+        S.card.loc = 'lip'; S.buf = '';
+        slotPos('lip');
+        if (tone === 'err') sfx.error(); else sfx.card();
+        go('eject', { title, body, tone });
+      }
+      const endSession = (title, body) => ejectWith(title, body, 'ok');
+
+      function takeCard() {
+        if (S.screen !== 'eject' || !S.card) return;
+        S.card.loc = 'tray'; S.card = null; S.txn = null;
+        slotPos('in', true); sfx.soft();
+        go('farewell');
+      }
+      slotCard.addEventListener('click', takeCard);
+
+      function retain() {
+        if (!S.card) return;
+        S.card.loc = 'retained'; S.card = null;
+        slotPos('in'); sfx.retain(); save();
+        go('retained');
+      }
+
+      /* =====================================================
+         Operaciones
+         ===================================================== */
+      function acceptPin() {
+        if (S.buf.length < 4) return err(t('pin_short'));
+        const entered = S.buf, c = S.card;
+        go('processing', {
+          text: t('pin_check'), ms: 900, next: () => {
+            if (entered === c.pin) { c.tries = 0; save(); tone(880, .08, { gain: .035 }); return go('menu'); }
+            c.tries++;
+            if (c.tries >= 3) { c.blocked = true; save(); return ejectWith(t('e_blk'), t('e_blk3_b'), 'err'); }
+            save();
+            const left = 3 - c.tries;
+            sfx.error();
+            go('pin', { msg: left === 1 ? t('pin_wrong_1') : t('pin_wrong_n', { n: left }) });
+          }
+        });
+      }
+
+      function acceptAmount() {
+        const amt = +S.buf;
+        if (!amt) return err(t('amt_zero', { z: fmt(0) }));
+        requestWithdraw(amt);
+      }
+
+      function requestWithdraw(amt) {
+        go('processing', {
+          text: t('req_check'), ms: 1300, next: () => {
+            if (amt % STEP !== 0) { sfx.error(); return go('amount', { msg: t('amt_multi', { m: MULT() }) }); }
+            if (amt > bal()) { sfx.error(); return go('denied', { title: t('wd_den'), body: t('wd_den_b', { acct: t('ref_' + S.acct) }), retry: 'withdraw' }); }
+            const left = leftToday(S.card);
+            if (amt > left) {
+              sfx.error();
+              return go('denied', {
+                title: t('lim_t'), retry: 'withdraw',
+                body: left ? t('lim_b', { limit: fmt(DAILY_LIMIT), left: fmt(left) }) : t('lim_full_b', { limit: fmt(DAILY_LIMIT) })
+              });
+            }
+            dispense(amt);
+          }
+        });
+      }
+
+      function record(kind, amount, extra = {}) {
+        const rec = { ts: Date.now(), last4: S.card.last4, kind, acct: S.acct, amount, balance: bal(), ref: mkRef(), ...extra };
+        txns.unshift(rec); txns.length = Math.min(txns.length, 50);
+        S.txn = rec; save(); renderMoves();
+        return rec;
+      }
+
+      function dispense(amt) {
+        go('processing', {
+          text: t('counting'), ms: 1800, sound: () => sfx.count(1800), next: () => {
+            S.card.bal[S.acct] -= amt;
+            S.card.daily = { day: dayKey(), total: usedToday(S.card) + amt };
+            record('withdraw', amt);
+            const counts = breakdown(amt);
+            const parts = () => {
+              const out = counts.map(([d, n]) => t(n === 1 ? 'bill_1' : 'bill_n', { n, d: fmt(d) }));
+              return out.length > 1 ? out.slice(0, -1).join(', ') + t('and') + out[out.length - 1] : out[0];
+            };
+            go('cash', { counts, parts });
+          }
+        });
+      }
+
+      /* Billetes con color por denominación */
+      const MARK = '<svg class="mk" viewBox="0 0 30 26" aria-hidden="true"><path d="M1 25 11 5l5 9 3-5 10 16z" fill="currentColor" opacity=".55"/></svg>';
+      function billHTML(v, i) {
+        const lbl = group(v * 1000);
+        return `<span class="bill b${v}" style="--i:${i}"><i class="th"></i><b class="v v1">${lbl}</b>${MARK}<b class="v v2">${lbl}</b><em class="mt">BANCO ANDINO</em></span>`;
+      }
+      const BW = { 10: 104, 20: 112, 50: 120, 100: 128 }, MAX_SHOWN = 10;
+      function renderBills(counts) {
+        const all = counts.flatMap(([d, n]) => Array(n).fill(d / 1000));
+        const shown = all.slice(0, MAX_SHOWN);
+        const room = Math.max(160, (cashEl.clientWidth || 300) - 28);
+        const step = shown.length > 1 ? Math.max(14, Math.min(46, (room - BW[shown[shown.length - 1]]) / (shown.length - 1))) : 0;
+        billsEl.innerHTML = shown.map((v, i) => {
+          const ml = i ? step - BW[shown[i - 1]] : 0, rot = ((i % 4) - 1.5) * 2.2;
+          return billHTML(v, i).replace('style="', `style="margin-left:${ml.toFixed(1)}px;--rot:${rot.toFixed(1)}deg;`);
+        }).join('') + (all.length > MAX_SHOWN ? `<span class="more">+${all.length - MAX_SHOWN}</span>` : '');
+        cashEl.classList.remove('taking'); cashEl.disabled = false; cashEl.classList.add('ready');
+      }
+      function clearBills() { billsEl.innerHTML = ''; cashEl.disabled = true; cashEl.classList.remove('ready', 'taking'); }
+      function collectCash() {
+        if (S.screen !== 'cash') return;
+        cashEl.disabled = true; cashEl.classList.remove('ready'); cashEl.classList.add('taking'); sfx.soft();
+        setTimeout(clearBills, 460);
+        go('receiptQ');
+      }
+      cashEl.addEventListener('click', collectCash);
+
+      /* Transferencia */
+      function acceptAccount() {
+        if (S.buf.length !== 10) return err(t('tra_short'));
+        S.tmp.dest = S.buf; go('tr_amount');
+      }
+      function acceptTransferAmount() {
+        const amt = +S.buf;
+        if (!amt) return err(t('amt_zero', { z: fmt(0) }));
+        go('processing', {
+          text: t('req_check'), ms: 1300, next: () => {
+            if (amt > bal()) { sfx.error(); return go('denied', { title: t('tr_den'), body: t('tr_den_b', { acct: t('ref_' + S.acct) }), retry: 'tr_amount' }); }
+            S.tmp.amt = amt; go('tr_confirm');
+          }
+        });
+      }
+      function confirmTransfer() {
+        go('processing', {
+          text: t('tr_proc'), ms: 1800, next: () => {
+            S.card.bal[S.acct] -= S.tmp.amt;
+            record('transfer', S.tmp.amt, { dest: S.tmp.dest });
+            go('receiptQ');
+          }
+        });
+      }
+
+      function finish(printed) { endSession(t('e_done'), t(printed ? 'e_take_r' : 'e_take')); }
+
+      /* =====================================================
+         Comprobante: pantalla, imagen y PDF
+         ===================================================== */
+      function receiptRows(R) {
+        const rows = [[t('r_date'), stamp(R.ts)], [t('r_card'), '**** ' + R.last4], [t('r_op'), t(R.kind === 'withdraw' ? 'r_wd' : 'r_tr')], [t('r_acct'), t(R.acct)]];
+        if (R.dest) rows.push([t('r_dest'), '******' + R.dest.slice(-4)]);
+        rows.push([t('r_amt'), fmt(R.amount)], [t('r_bal'), fmt(R.balance)], [t('r_appr'), R.ref]);
+        return rows;
+      }
+      function barcode(str) {
+        const bars = []; let x = 0;
+        [...('1' + str + '1')].forEach((ch, i) => { const d = +ch || 0, w = 1 + (d % 3); bars.push([x, w]); x += w + 1 + ((d * 3 + i) % 2); });
+        return { bars, total: x };
+      }
+      const LOGO_PTS = [[1, 25], [11, 5], [16, 14], [19, 9], [29, 25]];
+
+      function renderReceipt(animate) {
+        const R = S.receipt; if (!R) return;
+        const bc = barcode(R.ref + String(R.ts % 1000000));
+        recEl.innerHTML =
+          `<div class="r-logo"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M1 25 11 5l5 9 3-5 10 16z" fill="#f4b43a" stroke="#232323" stroke-width="2" stroke-linejoin="round"/></svg></div>
+     <div class="r-head">BANCO ANDINO<br>${t('atm_unit')}</div><div class="r-line"></div>` +
+          receiptRows(R).map(r => `<div class="r-row"><span>${esc(r[0])}</span><i></i><span>${esc(r[1])}</span></div>`).join('') +
+          `<div class="r-line"></div>
+     <svg class="r-bars" viewBox="0 0 ${bc.total} 30" preserveAspectRatio="none" aria-hidden="true">${bc.bars.map(b => `<rect x="${b[0]}" y="0" width="${b[1]}" height="30" fill="#232323"/>`).join('')}</svg>
+     <div class="r-ref">${R.ref}</div>
+     <p class="r-foot">${t('r_f1')}<br>${t('r_f2')}</p>`;
+        recSection.hidden = false;
+        if (animate) { recEl.classList.remove('print'); void recEl.offsetWidth; recEl.classList.add('print'); }
+      }
+      function printReceipt(R) {
+        S.receipt = { ...R };
+        renderReceipt(true); recport.classList.add('has'); sfx.print(1600);
+      }
+      function discardReceipt() { S.receipt = null; recSection.hidden = true; recport.classList.remove('has'); }
+      $('#discard').addEventListener('click', discardReceipt);
+
+      function download(blob, name) {
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+      const fileName = ext => `comprobante-banco-andino-${S.receipt.ref}.${ext}`;
+
+      function receiptCanvas(R) {
+        const rows = receiptRows(R), W = 340, lh = 24, m = 14;
+        const H = 30 + 60 + 24 + rows.length * lh + 22 + 52 + 22 + 52 + 40;
+        const SC = 2, cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC;
+        const g = cv.getContext('2d'); g.scale(SC, SC);
+        g.fillStyle = '#e9eef0'; g.fillRect(0, 0, W, H);
+        const pw = W - 2 * m, bottom = H - m, n = Math.round(pw / 14);
+        g.beginPath(); g.moveTo(m, m); g.lineTo(m + pw, m);
+        for (let i = n; i >= 0; i--) g.lineTo(m + pw * i / n, bottom - (i % 2 ? 0 : 9));
+        g.closePath(); g.fillStyle = '#fbfaf5'; g.fill();
+        const mono = '"Courier Prime","Courier New",ui-monospace,monospace', x0 = m + 18, x1 = W - m - 18;
+        let y = m + 26;
+        g.beginPath(); LOGO_PTS.forEach((p, i) => { const px = W / 2 - 13 + p[0] * .9, py = y - 6 + p[1] * .9; i ? g.lineTo(px, py) : g.moveTo(px, py); });
+        g.closePath(); g.fillStyle = '#f4b43a'; g.fill(); g.strokeStyle = '#232323'; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke();
+        y += 34; g.fillStyle = '#232323'; g.textAlign = 'center';
+        g.font = `700 18px ${mono}`; g.fillText('BANCO ANDINO', W / 2, y);
+        y += 22; g.font = `400 14px ${mono}`; g.fillText(t('atm_unit'), W / 2, y);
+        const dash = yy => { g.save(); g.setLineDash([6, 4]); g.strokeStyle = '#999'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); g.restore(); };
+        y += 14; dash(y); y += 24; g.font = `400 14px ${mono}`;
+        rows.forEach(r => { g.textAlign = 'left'; g.fillText(r[0], x0, y); g.textAlign = 'right'; g.fillText(r[1], x1, y); y += lh; });
+        y -= 8; dash(y); y += 14;
+        const bc = barcode(R.ref + String(R.ts % 1000000)), sc = (x1 - x0) / bc.total; g.fillStyle = '#232323';
+        bc.bars.forEach(b => g.fillRect(x0 + b[0] * sc, y, b[1] * sc, 40));
+        y += 58; g.textAlign = 'center'; g.fillStyle = '#555'; g.font = `400 13px ${mono}`; g.fillText(R.ref.split('').join(' '), W / 2, y);
+        y += 24; g.fillStyle = '#444'; g.fillText(t('r_f1'), W / 2, y); y += 18; g.fillText(t('r_f2'), W / 2, y);
+        return cv;
+      }
+      $('#dlImg').addEventListener('click', () => {
+        if (!S.receipt) return;
+        receiptCanvas(S.receipt).toBlob(b => b && download(b, fileName('png')), 'image/png');
+      });
+
+      /* PDF vectorial generado a mano (sin librerías) */
+      function buildPdf(R) {
+        const W = 226.77, M = 14, CW = 5.4, rows = receiptRows(R), cmds = [];
+        const esc2 = s => String(s).replace(/[^\x00-\xff]/g, '?').replace(/([\\()])/g, '\\$1');
+        const text = (s, x, yy, f = 1, sz = 9) => cmds.push(H => `BT /F${f} ${sz} Tf ${x.toFixed(2)} ${(H - yy).toFixed(2)} Td (${esc2(s)}) Tj ET`);
+        const center = (s, yy, f, sz) => text(s, (W - String(s).length * sz * .6) / 2, yy, f, sz);
+        const dash = yy => cmds.push(H => `0.5 w [3 3] 0 d ${M} ${(H - yy).toFixed(2)} m ${W - M} ${(H - yy).toFixed(2)} l S [] 0 d`);
+        let y = 18;
+        const ly = y, lx = (W - 26) / 2;
+        cmds.push(H => '1 0.71 0.23 rg ' + LOGO_PTS.map((p, i) => `${(lx + p[0] * .9).toFixed(2)} ${(H - (ly + p[1] * .9)).toFixed(2)} ${i ? 'l' : 'm'}`).join(' ') + ' h f 0 g');
+        y += 34; center('BANCO ANDINO', y, 2, 12);
+        y += 13; center(t('atm_unit'), y, 1, 9);
+        y += 10; dash(y); y += 14;
+        rows.forEach(r => { const yy = y; text(r[0], M, yy); text(r[1], W - M - String(r[1]).length * CW, yy); y += 13; });
+        y -= 4; dash(y); y += 12;
+        const bc = barcode(R.ref + String(R.ts % 1000000)), sc = 120 / bc.total, bx = (W - 120) / 2, by = y;
+        cmds.push(H => '0 g ' + bc.bars.map(b => `${(bx + b[0] * sc).toFixed(2)} ${(H - (by + 26)).toFixed(2)} ${(b[1] * sc).toFixed(2)} 26 re`).join(' ') + ' f');
+        y += 40; center(R.ref.split('').join(' '), y, 1, 8);
+        y += 16; center(t('r_f1'), y, 1, 8); y += 11; center(t('r_f2'), y, 1, 8);
+        const H = y + 16, content = cmds.map(f => f(H)).join('\n');
+        const objs = [
+          '<< /Type /Catalog /Pages 2 0 R >>',
+          '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H.toFixed(2)}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`,
+          `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>',
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>'
+        ];
+        let out = '%PDF-1.4\n'; const off = [];
+        objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+        const xr = out.length;
+        out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') +
+          `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+        const u = new Uint8Array(out.length);
+        for (let i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+        return new Blob([u], { type: 'application/pdf' });
+      }
+      $('#dlPdf').addEventListener('click', () => { if (S.receipt) download(buildPdf(S.receipt), fileName('pdf')); });
+
+      /* =====================================================
+         Movimientos, creación de tarjetas y reinicio
+         ===================================================== */
+      function renderMoves() {
+        const list = txns.slice(0, 6);
+        $('#movs').innerHTML = list.length ? list.map(x => `<li><div><strong>${t(x.kind === 'withdraw' ? 'mv_wd' : 'mv_tr')}</strong>
+      <small>${esc(t('mv_meta', { acct: t(x.acct), n: x.last4, date: stamp(x.ts) }))}</small></div><span class="amt">− ${fmt(x.amount)}</span></li>`).join('')
+          : `<li class="empty">${t('moves_empty')}</li>`;
+      }
+
+      const digitsOnly = el => el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, ''); });
+      ['#fSav', '#fChk', '#fPin'].forEach(s => digitsOnly($(s)));
+
+      function formMsg(text, ok) { const m = $('#formMsg'); m.textContent = text; m.classList.toggle('ok', !!ok); }
+      $('#cardForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = $('#fName').value.trim().replace(/\s+/g, ' '), sav = $('#fSav').value, chk = $('#fChk').value, pin = $('#fPin').value;
+        if (name.length < 2) return formMsg(t('c_name'));
+        if (!/^\d{4}$/.test(pin)) return formMsg(t('c_pin'));
+        const s = sav === '' ? 0 : +sav, c = chk === '' ? 0 : +chk;
+        if (s > MAX_BAL || c > MAX_BAL) return formMsg(t('c_bal', { max: group(MAX_BAL) }));
+        if (cards.length >= MAX_CARDS) return formMsg(t('c_many', { n: cards.length }));
+        let last4; do { last4 = String(Math.floor(1000 + Math.random() * 9000)); } while (cards.some(x => x.last4 === last4));
+        const now = new Date(), nth = cards.filter(x => x.custom).length;
+        cards.push({
+          id: 'u' + Date.now().toString(36), holder: name, last4, pin, bal: { sav: s, chk: c },
+          exp: `${pad(now.getMonth() + 1)}/${pad((now.getFullYear() + 4) % 100)}`, tone: TONES[(nth + 3) % TONES.length],
+          loc: 'tray', tries: 0, blocked: false, custom: true, daily: null
+        });
+        save(); renderCards(); formMsg(t('c_ok', { n: last4 }), true);
+        $('#fName').value = ''; $('#fPin').value = ''; sfx.soft();
+      });
+
+      let resetArm = null;
+      resetBtn.addEventListener('click', () => {
+        if (!resetArm) {
+          resetBtn.textContent = t('reset_c');
+          resetArm = setTimeout(() => { resetArm = null; resetBtn.textContent = t('reset'); }, 4000);
+          return;
+        }
+        clearTimeout(resetArm); resetArm = null; resetBtn.textContent = t('reset');
+        clearTimers(); clearTimeout(S.idle);
+        cards = seed(); txns = []; S.card = null; S.txn = null; S.tmp = {}; S.acct = 'sav';
+        clearBills(); discardReceipt(); slotPos('in', true);
+        save(); renderMoves(); go('welcome');
+      });
+
+      /* =====================================================
+         Inicio
+         ===================================================== */
+      applyStatic(); renderMoves(); go('welcome');
+    })();
+  </script>
+</body>
+
+</html>
