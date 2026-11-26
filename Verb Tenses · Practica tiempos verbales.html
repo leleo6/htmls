@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verb Tenses · Practica tiempos verbales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1d2540;--mut:#667090;--line:#dfe4ef;--ok:#2e9e5b;--okbg:#e3f6ea;--bad:#d9453d;--badbg:#fde8e6;--pri:#3b5bdb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a2e;--card:#1e2640;--ink:#eef1fb;--mut:#9aa5c8;--line:#313b5c;--okbg:#17372a;--badbg:#42211f;--pri:#7b93ff;--ok:#4cc97f;--bad:#ff7a70}}
+:root[data-theme="dark"]{--bg:#141a2e;--card:#1e2640;--ink:#eef1fb;--mut:#9aa5c8;--line:#313b5c;--okbg:#17372a;--badbg:#42211f;--pri:#7b93ff;--ok:#4cc97f;--bad:#ff7a70}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:900;line-height:1.1;margin:8px 0 6px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 20px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hd .x{font-size:1.5rem;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:6px 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:1.5rem;font-weight:900}
+.stat span{font-size:.8rem;color:var(--mut)}
+.mods{display:grid;gap:12px}
+.mod{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:14px;transition:transform .1s}
+.mod:active{transform:translateY(2px);border-bottom-width:3px}
+.ico{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.7rem;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.mod h2{font-size:1.1rem;font-weight:900;margin:0}
+.mod p{margin:0;color:var(--mut);font-size:.9rem}
+.pill{margin-left:auto;font-weight:900;font-size:.9rem;color:var(--c);white-space:nowrap}
+.row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:900;background:var(--pri);color:#fff;border-bottom:4px solid rgba(0,0,0,.25)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px}
+.btn.grow{flex:1}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:.85rem;margin:26px auto 0;display:block}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.x{background:none;border:0;font-size:1.5rem;color:var(--mut);padding:4px 8px}
+.bar{flex:1;height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);border-radius:99px;transition:width .35s}
+.cnt{font-weight:900;color:var(--mut);font-size:.9rem}
+.tag{color:var(--c);font-weight:900;margin:0 0 6px}
+.qt{font-size:clamp(1.3rem,4.5vw,1.7rem);font-weight:800;line-height:1.3;margin:0 0 20px}
+.blank{display:inline-block;min-width:60px;border-bottom:3px solid var(--mut);margin:0 3px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px 16px;font-size:1.05rem;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:18px;border-radius:16px;padding:14px 16px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb b{display:block;font-weight:900;margin-bottom:2px}
+.fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.res{text-align:center;padding-top:10px}
+.big{font-size:4rem;line-height:1}
+.pct{font-size:3rem;font-weight:900;color:var(--c);margin:8px 0 0}
+.ov{position:fixed;inset:0;background:rgba(10,14,30,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg{background:var(--card);border-radius:22px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:20px}
+.dlg h2{margin:0 0 12px;font-weight:900}
+.ach{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ach.lock{opacity:.45;filter:grayscale(1)}
+.ach .m{font-size:2rem;flex:none}
+.ach b{display:block}.ach span{color:var(--mut);font-size:.9rem}
+#toasts{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;justify-items:center;padding:0 16px;z-index:30;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:up .35s}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal"></div>
+<script>
+const T=[
+{n:"Simple Present",d:"Hábitos, rutinas y hechos",e:"☀️",c:"#e8890c",q:[
+["She ___ to the gym every day.",["goes","go","going","is go"],"Con he/she/it, el verbo en presente simple lleva -s o -es: go → goes."],
+["They ___ coffee. They prefer tea.",["don’t drink","doesn’t drink","aren’t drinking","not drink"],"La negación con they/I/you/we usa don’t + verbo base."],
+["___ he work on Saturdays?",["Does","Do","Is","Are"],"Las preguntas con he/she/it usan Does + sujeto + verbo base."],
+["Which sentence is correct?",["He doesn’t like pizza.","He doesn’t likes pizza.","He don’t like pizza.","He not likes pizza."],"Después de doesn’t el verbo va en forma base, sin -s: like."],
+["The sun ___ in the east.",["rises","rise","is rising","rose"],"Los hechos universales se expresan en presente simple; con the sun (it) lleva -s."],
+["My brother ___ English at school.",["studies","studys","study","studyes"],"Si el verbo termina en consonante + y, la y cambia a -ies: study → studies."],
+["Which sentence is correct?",["She is never late.","She never is late.","She is not never late.","She never be late."],"Los adverbios de frecuencia van después del verbo to be (is never) y antes de los demás verbos."],
+["How often ___ you visit your grandparents?",["do","does","are","did"],"How often + do/does + sujeto + verbo base. Con you se usa do."],
+["The train ___ at 7:30 every morning.",["leaves","leave","is leave","leaving"],"Los horarios fijos usan presente simple; con it (the train) el verbo lleva -s."],
+["Water ___ at 100 °C.",["boils","boil","is boiling","boiled"],"Los hechos científicos van en presente simple; con water (it) añade -s."]]},
+{n:"Present Continuous",d:"Acciones que ocurren ahora",e:"⏳",c:"#1c8fd1",q:[
+["Look! The baby ___.",["is sleeping","sleeps","sleep","does sleeping"],"Para acciones que ocurren ahora usa am/is/are + verbo-ing. Pista: “Look!”."],
+["I ___ to music right now.",["am listening","listen","listens","are listening"],"Con I se usa am + verbo-ing: am listening."],
+["What ___ they doing at the moment?",["are","do","is","does"],"Pregunta en continuo: What + am/is/are + sujeto + verbo-ing. Con they, are."],
+["Which sentence is correct?",["She isn’t watching TV.","She doesn’t watching TV.","She not watching TV.","She isn’t watch TV."],"La negación es is not (isn’t) + verbo-ing."],
+["We ___ dinner tonight with friends. It’s arranged.",["are having","is having","are have","does having"],"El presente continuo también expresa planes ya organizados para el futuro cercano."],
+["He ___ his homework now.",["is doing","does","doing","are doing"],"He → is + verbo-ing: is doing."],
+["I ___ the answer.",["know","am knowing","knowing","are knowing"],"Los verbos de estado (know, like, want, believe) normalmente no se usan en continuo."],
+["She is ___ a letter.",["writing","writeing","writting","write"],"Si el verbo termina en -e muda, se quita la e antes de -ing: write → writing."],
+["___ it raining outside?",["Is","Does","Are","Do"],"Con it se usa Is + verbo-ing en preguntas."],
+["Listen! Someone ___ at the door.",["is knocking","knocks","knock","are knocking"],"Pista: “Listen!”. Acción en progreso: is + knocking."]]},
+{n:"Simple Past",d:"Acciones terminadas en el pasado",e:"📜",c:"#8b4fd1",q:[
+["Yesterday I ___ to the market.",["went","go","goed","was going"],"Go es irregular: su pasado es went. “Yesterday” indica pasado simple."],
+["She ___ the movie last night.",["didn’t enjoy","didn’t enjoyed","not enjoyed","doesn’t enjoy"],"En negativo se usa didn’t + verbo base; el pasado ya lo marca didn’t."],
+["___ you call him last week?",["Did","Do","Were","Have"],"Preguntas en pasado simple: Did + sujeto + verbo base."],
+["What is the past of “buy”?",["bought","buyed","boughted","buying"],"Buy es irregular: buy → bought."],
+["They ___ in Paris in 2019.",["lived","live","living","lives"],"Una fecha concreta del pasado pide pasado simple. Verbo regular: live + d."],
+["He ___ at home last Sunday.",["was","were","did","is"],"El pasado de to be es was (I/he/she/it) y were (you/we/they)."],
+["Which sentence is correct?",["I didn’t see her.","I didn’t saw her.","I not saw her.","I don’t saw her."],"Tras didn’t el verbo vuelve a su forma base: see, no saw."],
+["When ___ the concert start?",["did","was","does","has"],"When + did + sujeto + verbo base para preguntar sobre el pasado."],
+["What is the past of “study”?",["studied","studyed","studid","studed"],"Consonante + y cambia a -ied: study → studied."],
+["We ___ tired after the trip, so we slept early.",["were","was","did","are"],"Con we, el pasado de to be es were."]]},
+{n:"Past Continuous",d:"Acciones en progreso en el pasado",e:"🕰️",c:"#d1456b",q:[
+["At 8 p.m. last night, I ___ dinner.",["was cooking","cooked","am cooking","were cooking"],"Acción en progreso en un momento concreto del pasado: was/were + verbo-ing."],
+["They ___ football when it started to rain.",["were playing","played","was playing","are playing"],"Acción larga interrumpida por otra corta: past continuous + when + pasado simple."],
+["She ___ TV at nine, she was asleep.",["wasn’t watching","didn’t watching","isn’t watching","wasn’t watch"],"Negativo: was/were + not + verbo-ing."],
+["What ___ you doing at midnight?",["were","was","did","are"],"Con you se usa were."],
+["While I ___, the phone rang.",["was studying","studied","am studying","were studying"],"While introduce la acción en progreso (was studying); la interrupción va en pasado simple."],
+["Which sentence is correct?",["He was reading when she arrived.","He read when she was arriving.","He was read when she arrived.","He were reading when she arrived."],"La acción larga (was reading) va en continuo; la corta (arrived), en pasado simple."],
+["___ it snowing when you left?",["Was","Were","Did","Is"],"Con it se usa Was en preguntas del past continuous."],
+["The kids ___ in the garden while their mom was cooking.",["were playing","was playing","are playing","plays"],"Con kids (they) se usa were + verbo-ing."],
+["We ___ along the beach when we saw a dolphin.",["were walking","walk","was walking","are walking"],"Acción en progreso (were walking) interrumpida por otra (saw)."],
+["Which sentence describes an action in progress at a past moment?",["At noon, we were having lunch.","We had lunch at noon.","We have lunch at noon.","We will have lunch at noon."],"Was/were + verbo-ing describe lo que estaba ocurriendo en ese momento."]]},
+{n:"Future (Will / Going to)",d:"Predicciones, planes y decisiones",e:"🚀",c:"#12a58a",q:[
+["Look at those clouds! It ___ rain.",["is going to","will","is going","are going to"],"Con evidencia presente (nubes) se usa be going to."],
+["I’m thirsty. I ___ get some water.",["will","am going to","going to","shall to"],"Una decisión espontánea, tomada en el momento, usa will."],
+["We ___ visit Rome next summer; we already bought the tickets.",["are going to","will","shall","are go to"],"Los planes ya decididos usan be going to."],
+["I think she ___ pass the exam.",["will","going","does","is go to"],"Las opiniones o predicciones (I think…) suelen usar will."],
+["I promise I ___ call you tomorrow.",["will","going to","do","have"],"Las promesas se expresan con will."],
+["She ___ come to the party.",["won’t","doesn’t will","isn’t will","won’t to"],"La forma negativa de will es won’t, seguida del verbo base sin to."],
+["___ you going to buy a new phone?",["Are","Will","Do","Is"],"Con you, la pregunta con going to empieza con Are."],
+["___ it be sunny tomorrow?",["Will","Is going","Does","Are"],"Will + sujeto + verbo base forma la pregunta."],
+["Which sentence is correct?",["He is going to study medicine.","He is going study medicine.","He will to study medicine.","He going to study medicine."],"Estructura: am/is/are + going to + verbo base."],
+["Don’t worry, I ___ help you with those bags.",["will","am going","do","going"],"Las ofertas espontáneas usan will."]]}
+];
+const ACH=[
+{id:"first",i:"🌱",n:"Primeros pasos",d:"Completa tu primer test.",ok:s=>s.done.some(Boolean)},
+{id:"perf",i:"💎",n:"Perfeccionista",d:"Obtén 100% en cualquier módulo.",ok:s=>s.best.some(b=>b===100)},
+{id:"pres",i:"☀️",n:"Maestro del Presente",d:"80% o más en Simple Present y Present Continuous.",ok:s=>s.best[0]>=80&&s.best[1]>=80},
+{id:"past",i:"⏪",n:"Viajero del Tiempo",d:"80% o más en Simple Past y Past Continuous.",ok:s=>s.best[2]>=80&&s.best[3]>=80},
+{id:"fut",i:"🔭",n:"Visionario",d:"80% o más en Will / Going to.",ok:s=>s.best[4]>=80},
+{id:"all",i:"🌍",n:"Políglota en proceso",d:"Completa los 5 módulos.",ok:s=>s.done.every(Boolean)}];
+const KEY="verb-tenses-progress-v1";
+const def=()=>({best:[0,0,0,0,0],done:[false,false,false,false,false],streak:0,top:0,ach:[]});
+let S=def();
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.best))S=Object.assign(def(),r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q=null;
+
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),3800)}
+function checkAch(){let n=0;ACH.forEach(a=>{if(!S.ach.includes(a.id)&&a.ok(S)){S.ach.push(a.id);setTimeout(()=>toast(a.i+" ¡Logro desbloqueado: "+a.n+"!"),600+n*900);n++}});save()}
+
+function menu(){
+  Q=null;
+  $("#app").innerHTML=`<div class="hd"><h1>Verb Tenses</h1><button class="x" id="tm" onclick="toggleTheme()" aria-label="Cambiar entre modo día y modo noche"></button></div><p class="sub">Elige un tiempo verbal y practica con 10 preguntas.</p>
+  <div class="stats"><div class="stat"><b>🔥 ${S.streak}</b><span>Racha actual</span></div><div class="stat"><b>⚡ ${S.top}</b><span>Mejor racha</span></div><div class="stat"><b>🏅 ${S.ach.length}/${ACH.length}</b><span>Logros</span></div></div>
+  <div class="mods">${T.map((m,i)=>`<button class="mod" style="--c:${m.c}" onclick="start(${i})"><span class="ico">${m.e}</span><span><h2>${m.n}</h2><p>${m.d}</p></span><span class="pill">${S.done[i]?"✓ "+S.best[i]+"%":"Nuevo"}</span></button>`).join("")}</div>
+  <div class="row"><button class="btn grow" onclick="achModal()">🏅 Logros y medallas</button></div>
+  <button class="link" onclick="resetModal()">Reiniciar progreso</button>`;
+  window.scrollTo(0,0);themeIcon();
+}
+
+function start(m){
+  const qs=shuffle(T[m].q).map(x=>({t:x[0],o:shuffle(x[1].map((v,i)=>({v,c:i===0}))),x:x[2]}));
+  Q={m,qs,i:0,sc:0,a:false};drawQ();
+}
+function drawQ(){
+  const M=T[Q.m],q=Q.qs[Q.i];Q.a=false;
+  const txt=q.t.replace("___",'<span class="blank"></span>');
+  $("#app").style.setProperty("--c",M.c);
+  $("#app").innerHTML=`<div class="top"><button class="x" onclick="menu()" aria-label="Salir del test">✕</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.qs.length}" aria-valuenow="${Q.i}"><i id="pb" style="width:${Q.i/Q.qs.length*100}%"></i></div><span class="cnt">${Q.i+1}/${Q.qs.length}</span></div>
+  <p class="tag">${M.n}</p><h2 class="qt">${txt}</h2>
+  <div class="opts">${q.o.map((o,k)=>`<button class="opt" onclick="pick(${k})">${o.v}</button>`).join("")}</div><div id="fb"></div>`;
+}
+function pick(k){
+  if(Q.a)return;Q.a=true;
+  const q=Q.qs[Q.i],ok=q.o[k].c;
+  document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(q.o[j].c)b.classList.add("ok");else if(j===k)b.classList.add("bad")});
+  if(ok){Q.sc++;S.streak++;if(S.streak>S.top)S.top=S.streak}else S.streak=0;
+  save();
+  const last=Q.i===Q.qs.length-1;
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><b>${ok?"¡Correcto!":"Incorrecto"}</b>${q.x}</div><div class="row"><button class="btn grow" onclick="next()">${last?"Ver resultado":"Siguiente"}</button></div>`;
+  $("#pb").style.width=(Q.i+1)/Q.qs.length*100+"%";
+  $("#fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function next(){if(Q.i<Q.qs.length-1){Q.i++;drawQ()}else finish()}
+function finish(){
+  const n=Q.qs.length,pct=Math.round(Q.sc/n*100),m=Q.m,M=T[m];
+  const rec=pct>S.best[m];S.done[m]=true;if(rec)S.best[m]=pct;save();
+  const msg=pct===100?"¡Perfecto! Dominas este tiempo verbal.":pct>=80?"¡Excelente trabajo!":pct>=50?"Vas bien. Un repaso más y lo tendrás.":"Sigue practicando: cada intento cuenta.";
+  $("#app").style.setProperty("--c",M.c);
+  $("#app").innerHTML=`<div class="res"><div class="big">${pct===100?"🏆":pct>=80?"🎉":pct>=50?"👍":"💪"}</div><p class="tag" style="margin-top:12px">${M.n}</p><div class="pct">${pct}%</div>
+  <p>${Q.sc} de ${n} respuestas correctas${rec&&pct>0?" · ¡Nuevo récord!":""}</p><p class="sub">${msg}</p>
+  <div class="row"><button class="btn ghost grow" onclick="menu()">Volver al menú</button><button class="btn grow" onclick="start(${m})">Reintentar</button></div></div>`;
+  checkAch();
+}
+
+function modal(h){$("#modal").innerHTML=`<div class="ov" onclick="if(event.target===this)closeM()"><div class="dlg" role="dialog" aria-modal="true">${h}</div></div>`}
+function closeM(){$("#modal").innerHTML=""}
+function achModal(){
+  modal(`<h2>Logros y medallas</h2>${ACH.map(a=>{const u=S.ach.includes(a.id);return `<div class="ach ${u?"":"lock"}"><span class="m">${a.i}</span><div><b>${a.n}</b><span>${a.d}</span></div></div>`}).join("")}<div class="row"><button class="btn grow" onclick="closeM()">Cerrar</button></div>`);
+}
+function resetModal(){
+  modal(`<h2>¿Reiniciar progreso?</h2><p>Se borrarán tus puntajes, rachas y logros. Esta acción no se puede deshacer.</p><div class="row"><button class="btn ghost grow" onclick="closeM()">Cancelar</button><button class="btn grow" style="background:var(--bad)" onclick="doReset()">Sí, reiniciar</button></div>`);
+}
+function doReset(){S=def();save();closeM();menu();toast("Progreso reiniciado")}
+const TK="verb-tenses-theme";
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+try{const t=localStorage.getItem(TK);if(t)document.documentElement.dataset.theme=t}catch(e){}
+function themeIcon(){const b=$("#tm");if(b)b.textContent=isDark()?"☀️":"🌙"}
+function toggleTheme(){const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem(TK,t)}catch(e){}themeIcon()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+menu();
+</script>
+</body>
+</html>
